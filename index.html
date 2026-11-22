@@ -483,12 +483,36 @@ if(saved)window.setTema(saved,true);
 </div>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import {initializeApp,deleteApp} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import {getFirestore,collection,getDocs,doc,setDoc,addDoc,updateDoc,deleteDoc,getDoc,writeBatch,onSnapshot,query,where,getCountFromServer} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-// === GANTI DENGAN CONFIG FIREBASE BARU ANDA (lihat langkah-langkah) ===
-const firebaseConfig={apiKey:"AIzaSyClGgcUyZj16x1XpbGGFkIdbQC9OSqnvtw",authDomain:"apa-1c339.firebaseapp.com",projectId:"apa-1c339",storageBucket:"apa-1c339.firebasestorage.app",messagingSenderId:"446205639535",appId:"1:446205639535:web:3ac4916c616089f15f869a"};
+// === CONFIG FIREBASE: bisa diganti dari menu DEVELOPER > Database Firebase (tidak perlu edit kode) ===
+const FB_DEFAULT={apiKey:"AIzaSyClGgcUyZj16x1XpbGGFkIdbQC9OSqnvtw",authDomain:"apa-1c339.firebaseapp.com",projectId:"apa-1c339",storageBucket:"apa-1c339.firebasestorage.app",messagingSenderId:"446205639535",appId:"1:446205639535:web:3ac4916c616089f15f869a"};
+const FB_KEYS=["apiKey","authDomain","projectId","storageBucket","messagingSenderId","appId"];
+const FB_LOCAL=(()=>{try{const o=JSON.parse(localStorage.getItem("myigiFbCfg")||"null");if(o&&o.apiKey&&o.projectId&&o.appId)return o}catch(e){}return null})();
+const firebaseConfig=FB_LOCAL||FB_DEFAULT;
 const db=getFirestore(initializeApp(firebaseConfig));
+// === NAMA WEB & LEMBAGA: dapat diubah DEVELOPER (menu Nama Web). Disimpan di Firestore: pengaturan/identitas ===
+const NM_DEF={web:"MyIgi",lembaga:"MA Insan Generasi Islami"};
+const NM={...NM_DEF};
+const nmBersih=o=>({web:String(o&&o.web||"").trim().slice(0,40)||NM_DEF.web,lembaga:String(o&&o.lembaga||"").trim().slice(0,80)||NM_DEF.lembaga});
+try{const c=JSON.parse(localStorage.getItem("myigiNama")||"null");if(c)Object.assign(NM,nmBersih(c))}catch(e){}
+const nmTerapkan=prev=>{
+  const pasang=[[prev.lembaga,NM.lembaga],[prev.lembaga.toUpperCase(),NM.lembaga.toUpperCase()],[prev.web,NM.web]].filter(([a,b])=>a&&a!==b).sort((x,y)=>y[0].length-x[0].length);
+  if(!pasang.length)return;
+  const map=new Map(pasang),re=new RegExp(pasang.map(([a])=>a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");
+  const rep=t=>t.replace(re,m=>map.get(m));
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{const r=rep(n.nodeValue);if(r!==n.nodeValue)n.nodeValue=r});
+  document.title=rep(document.title);
+  const m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.content=rep(m.content);
+};
+nmTerapkan(NM_DEF); // pasang nama tersimpan (cache) ke halaman statis
+(async()=>{try{
+  const d=await getDoc(doc(db,"pengaturan","identitas")),n=nmBersih(d.exists()?d.data():null);
+  if(n.web!==NM.web||n.lembaga!==NM.lembaga){const prev={...NM};Object.assign(NM,n);try{localStorage.setItem("myigiNama",JSON.stringify(n))}catch(e){}nmTerapkan(prev)}
+}catch(e){}})();
 const DEV_IDS=["adm234817","adm234827"]; // ID yang tampil sebagai DEVELOPER (huruf kecil)
 const ADMINS=[{u:"admin",p:"RUGEK.aja234817",nama:"Admin"},{u:"adm234817",p:"22112004",nama:"DEVELOPER"}]; // akun admin bawaan (akses semua fitur)
 const key=s=>String(s??"").toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -515,12 +539,12 @@ const mtDevLink=c=>`<div style="margin-top:2.2rem"><button onclick="openLogin()"
 const mtHtml=()=>MT.alasan==="UPDATE"
  ?`<div style="max-width:30rem;margin:0 auto;padding:12vh 1.25rem 3rem;text-align:center">
    <div style="font-size:4rem;line-height:1">🛠️</div>
-   <div class="font-extrabold text-2xl mt-2" style="color:var(--g)">MyIgi</div>
-   <div class="text-xs text-slate-500">MA Insan Generasi Islami</div>
+   <div class="font-extrabold text-2xl mt-2" style="color:var(--g)">${esc(NM.web)}</div>
+   <div class="text-xs text-slate-500">${esc(NM.lembaga)}</div>
    <div class="card" style="margin-top:1.5rem;padding:1.6rem 1.25rem">
     <span class="pill bg-amber-100 text-amber-700">UPDATE</span>
     <h1 class="font-extrabold text-xl mt-3">Sedang Pembaruan Sistem</h1>
-    <p class="text-sm text-slate-600 mt-2">MyIgi sedang diperbarui agar lebih baik. Untuk sementara web tidak dapat diakses. Mohon kembali beberapa saat lagi.</p>
+    <p class="text-sm text-slate-600 mt-2">${esc(NM.web)} sedang diperbarui agar lebih baik. Untuk sementara web tidak dapat diakses. Mohon kembali beberapa saat lagi.</p>
     ${MT.catatan?`<div class="text-sm mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 whitespace-pre-line">${esc(MT.catatan)}</div>`:""}
     ${MT.sejak?`<p class="text-xs text-slate-400 mt-3">Dimulai ${esc(new Date(MT.sejak).toLocaleString("id-ID"))}</p>`:""}
     <p class="text-xs text-slate-400 mt-1">Halaman akan terbuka kembali otomatis setelah pembaruan selesai.</p>
@@ -535,7 +559,7 @@ const mtHtml=()=>MT.alasan==="UPDATE"
    ${mtDevLink("#d4d4d4")}</div>`;
 function applyMT(){
   let o=$("mtOv");const show=MT.on&&!(me&&me.dev),v=$("vrfSiswa");
-  if(!show){if(o)o.remove();document.title=MT_TITLE;if(v)v.style.display="";return}
+  if(!show){if(o)o.remove();document.title=NM.web+" - "+NM.lembaga;if(v)v.style.display="";return}
   if(window.pgStop)window.pgStop();
   document.querySelectorAll(".modal").forEach(m=>{if(m.id!=="loginModal")m.classList.add("hidden")});
   if(window.closeModal)window.closeModal();
@@ -545,7 +569,7 @@ function applyMT(){
   o.style.cssText="position:fixed;inset:0;z-index:90;overflow:auto;background:"+(err?"#fff":"var(--bg)");
   const k=(MT.alasan||"")+"|"+(MT.catatan||"")+"|"+(MT.sejak||"");
   if(o.dataset.k!==k){o.dataset.k=k;o.innerHTML=mtHtml()}
-  document.title=err?"500 Internal Server Error":"MyIgi - Pembaruan Sistem";
+  document.title=err?"500 Internal Server Error":NM.web+" - Pembaruan Sistem";
 }
 // pantau status server secara real-time: semua pengguna langsung kena efeknya
 onSnapshot(MT_DOC(),s=>{
@@ -626,11 +650,11 @@ window.go=async n=>{
   $("main").innerHTML='<p class="text-slate-500">Memuat…</p>';
   const hm=isAdmin?"Menu":"Beranda",back=n!==hm?`<button class="btn2 mb-3" onclick="go('${hm}')">← ${hm}</button>`:"";
   try{
-    if(isAdmin)siswa=await all("siswa");
+    if(isAdmin&&n!=="Firebase")siswa=await all("siswa");
     $("main").innerHTML=back+await (isAdmin?A:S)[n]();
   }catch(e){
     console.error("Gagal memuat halaman:",e);
-    $("main").innerHTML=back+`<div class="card text-center space-y-2"><p class="font-bold">Halaman gagal dimuat</p><p class="text-sm text-slate-500">Periksa koneksi internet Anda, lalu coba lagi.</p><button class="btn" onclick="go('${n}')">Coba lagi</button></div>`;
+    $("main").innerHTML=back+`<div class="card text-center space-y-2"><p class="font-bold">Halaman gagal dimuat</p><p class="text-sm text-slate-500">Periksa koneksi internet Anda, lalu coba lagi.</p><button class="btn" onclick="go('${n}')">Coba lagi</button>${me&&me.dev?`<button class="btn2 ml-2" onclick="go('Firebase')">🔥 Atur Firebase</button>`:""}</div>`;
     return;
   }
   if(isAdmin&&n==="Rekap")loadRekap();
@@ -1389,7 +1413,7 @@ const MENU=[
  ["Layanan",[["Pengumuman","📢","Kirim info ke semua siswa","#ffedd5"],["Pembayaran","💳","Catat, edit & upload pembayaran siswa","#d1fae5"],["BayarMasuk","📥","Bukti bayar dari siswa, QRIS & ubah status","#dcfce7","Pembayaran Masuk"],["LayananMandiri","🙋","Aduan guru, konseling & bullying","#fde68a","Layanan Mandiri"],["Bantuan","🎧","Balas pesan dari siswa","#cffafe"],["Chat","💬","Grup chat guru & siswa","#dbeafe","Grup Chat"]]],
  ["Kegiatan Madrasah",[["Kegiatan","🎯","Buat kegiatan & scan QR siswa untuk absen","#fae8ff","Absen Kegiatan"],["RekapKegiatan","📊","Rekap absen kegiatan & ekspor Excel","#e0f2fe","Rekap Kegiatan"]]]
 ];
-const MENU_DEV=["Developer",[["LaporanBug","🐞","Laporan bug dari semua pengguna","#fee2e2","Laporan BUG"],["Informasi","📣","Pop up informasi untuk guru & siswa","#e0e7ff"],["Server","🛑","Shutdown / hidupkan kembali web","#fee2e2","Kontrol Server"],["Tema","🎨","Ganti tampilan web untuk semua pengguna","#ede9fe","Tema Web"]]];
+const MENU_DEV=["Developer",[["LaporanBug","🐞","Laporan bug dari semua pengguna","#fee2e2","Laporan BUG"],["Informasi","📣","Pop up informasi untuk guru & siswa","#e0e7ff"],["Server","🛑","Shutdown / hidupkan kembali web","#fee2e2","Kontrol Server"],["Tema","🎨","Ganti tampilan web untuk semua pengguna","#ede9fe","Tema Web"],["Firebase","🔥","Atur database Firebase (untuk dijual / ganti klien)","#ffedd5","Database Firebase"],["Nama","🏷️","Ubah nama web & nama lembaga","#dcfce7","Nama Web"]]];
 A.Menu=async()=>{
   const adm=!isGuruRole();
   let nBug=0;if(me.dev){try{nBug=(await getCountFromServer(collection(db,"laporanBug"))).data().count}catch(e){}}
@@ -2067,8 +2091,8 @@ const cardNew=async judul=>{
   x.fillStyle=g;x.fillRect(0,0,CW,200);
   x.strokeStyle="rgba(200,150,46,.4)";x.lineWidth=34;x.beginPath();x.arc(CW-20,0,110,0,7);x.stroke();
   x.textAlign="center";x.fillStyle="#fff";
-  x.font="800 54px "+FONT;x.fillText("MyIgi",CW/2,82);
-  x.font="600 22px "+FONT;x.fillText("MA Insan Generasi Islami",CW/2,118);
+  x.font="800 54px "+FONT;x.fillText(NM.web,CW/2,82);
+  x.font="600 22px "+FONT;x.fillText(NM.lembaga,CW/2,118);
   x.fillStyle="#c8962e";rrect(x,CW/2-175,142,350,38,19);x.fill();
   x.fillStyle="#1c2b24";x.font="800 19px "+FONT;x.fillText(judul,CW/2,168);
   return {c,x};
@@ -2097,7 +2121,7 @@ const makeIDFront=async s=>{
   x.font="600 20px "+FONT;x.fillText("Tempel pas foto di sini",CW/2,PY+PH/2+30);
   cardIdent(x,String(s.nama||""),"Kelas: "+(s.kelas||"-"),"NISN: "+(s.nisn||"-"));
   x.fillStyle="#64748b";x.font="600 17px "+FONT;x.fillText("Berlaku selama menjadi siswa",CW/2,PY+PH+220);
-  cardEnd(x,"Kartu ini milik MA Insan Generasi Islami");
+  cardEnd(x,"Kartu ini milik "+NM.lembaga);
   return c;
 };
 // ---- Kartu siswa: BELAKANG (QR code) ----
@@ -2110,7 +2134,7 @@ const makeIDBack=async s=>{
   x.fillStyle="#c8962e";x.fillRect(CW/2-40,858,80,4);
   x.fillStyle="#64748b";x.font="600 19px "+FONT;
   x.fillText("Scan QR untuk absensi kegiatan",CW/2,900);x.fillText("& verifikasi data siswa",CW/2,926);
-  cardEnd(x,"Kartu ini milik MA Insan Generasi Islami");
+  cardEnd(x,"Kartu ini milik "+NM.lembaga);
   return c;
 };
 const makeID=async s=>({depan:await makeIDFront(s),belakang:await makeIDBack(s)});
@@ -2131,7 +2155,7 @@ const makeGuruCard=async(g,foto)=>{
   x.strokeStyle="#0f5132";x.lineWidth=6;rrect(x,PXL,PY,PW,PH,14);x.stroke();
   cardIdent(x,String(g.nama||""),String(g.role||"Guru"),g.id?"ID: "+g.id:"");
   x.fillStyle="#64748b";x.font="600 17px "+FONT;x.textAlign="center";x.fillText("Berlaku selama aktif bertugas",CW/2,PY+PH+220);
-  cardEnd(x,"Kartu ini milik MA Insan Generasi Islami");
+  cardEnd(x,"Kartu ini milik "+NM.lembaga);
   return c;
 };
 
@@ -2324,7 +2348,7 @@ S.Bayar=async()=>{
   return `<div class="card mb-3"><h2 class="font-extrabold">💸 Bayar</h2><p class="text-xs text-slate-500 mt-1">${esc(me.nama)} · ${esc(me.kelas)}</p></div>
   <div class="card mb-3 text-center space-y-2"><h3 class="font-extrabold text-sm text-left">1. Scan QRIS</h3>
   ${q&&q.gambar?`<img src="${q.gambar}" class="mx-auto rounded-xl border" style="max-width:300px;width:100%;cursor:zoom-in" alt="QRIS" onclick="byQris()">
-   <div><a class="btn2 inline-block" href="${q.gambar}" download="QRIS_MyIgi.jpg">⬇ Simpan gambar QRIS</a></div>
+   <div><a class="btn2 inline-block" href="${q.gambar}" download="QRIS_${NM.web.replace(/[^\w-]+/g,"_")}.jpg">⬇ Simpan gambar QRIS</a></div>
    <p class="text-xs text-slate-500">Buka aplikasi e-wallet atau m-banking, scan QRIS di atas, lalu bayar sesuai nominal. Simpan bukti transfernya.</p>`
    :`<p class="text-sm text-slate-500">QRIS belum diunggah oleh admin. Silakan hubungi bagian administrasi.</p>`}</div>
   <div class="card mb-4 space-y-2"><h3 class="font-extrabold text-sm">2. Isi form pembayaran</h3>
@@ -2484,7 +2508,7 @@ onSnapshot(TEMA_DOC(),s=>{
   if($("temaRoot"))window.temaRender();
 },e=>console.error("Tema:",e));
 const temaMock=t=>`<div style="background:${t.bg};border:1px solid ${t.line};border-radius:${t.r};padding:10px;font-family:${t.font}">
- <div style="background:${t.hero};border-radius:${t.rh};padding:12px 12px 14px;color:#fff"><div style="font-family:${t.fh};font-weight:800;font-size:17px;line-height:1.1">MyIgi</div><div style="font-size:10px;opacity:.85;margin-top:2px">Assalamu'alaikum, Ahmad</div></div>
+ <div style="background:${t.hero};border-radius:${t.rh};padding:12px 12px 14px;color:#fff"><div style="font-family:${t.fh};font-weight:800;font-size:17px;line-height:1.1">${esc(NM.web)}</div><div style="font-size:10px;opacity:.85;margin-top:2px">Assalamu'alaikum, Ahmad</div></div>
  <div style="display:flex;gap:6px;margin-top:8px">
   <div style="flex:1;background:${t.card};border:1px solid ${t.line};border-radius:${t.r};box-shadow:${t.sh};padding:8px;color:${t.ink};font-size:10px;font-weight:700">📅 Jadwal<div style="font-weight:400;color:${t.mut};margin-top:2px">Hari ini</div></div>
   <div style="flex:1;background:${t.card};border:1px solid ${t.line};border-radius:${t.r};box-shadow:${t.sh};padding:8px;color:${t.ink};font-size:10px;font-weight:700">💸 Bayar<div style="font-weight:400;color:${t.mut};margin-top:2px">Via QRIS</div></div></div>
@@ -2512,6 +2536,117 @@ A.Tema=async()=>{
   if(!me||!me.dev)return empty("Halaman ini hanya dapat diakses DEVELOPER.");
   window.temaFonts();
   return `<div class="card mb-4"><h2 class="font-extrabold">🎨 Tema Web</h2><p class="text-xs text-slate-500 mt-1">Hanya DEVELOPER yang dapat mengganti tema. Tema yang diterapkan langsung berlaku untuk semua pengguna (siswa, guru, admin). Gunakan <b>Pratinjau</b> untuk mencoba di layar Anda saja sebelum menerapkan.</p></div><div id="temaRoot">${temaHtml()}</div>`;
+};
+
+// ============ NAMA WEB: DEVELOPER mengubah nama web & nama lembaga ============
+A.Nama=async()=>{
+  if(!me||!me.dev)return empty("Halaman ini hanya dapat diakses DEVELOPER.");
+  return `<div class="card space-y-2 mb-4"><h2 class="font-extrabold">🏷️ Nama Web</h2>
+  <p class="text-xs text-slate-500">Nama yang tampil di halaman depan, login, kartu, berkas PPDB, dan judul tab. Setelah disimpan, berlaku untuk semua pengguna.</p>
+  <label class="text-xs text-slate-500">Nama web</label><input id="nmWeb" class="inp" maxlength="40" value="${esc(NM.web)}" placeholder="${esc(NM_DEF.web)}">
+  <label class="text-xs text-slate-500">Nama lembaga / sekolah (tampil di bawah nama web)</label><input id="nmLem" class="inp" maxlength="80" value="${esc(NM.lembaga)}" placeholder="${esc(NM_DEF.lembaga)}">
+  <p id="nmMsg" class="text-sm"></p>
+  <div class="flex flex-wrap gap-2"><button class="btn" onclick="nmSimpan()">Simpan</button><button class="btn2" onclick="nmReset()">Kembalikan ke bawaan</button></div></div>
+  <div class="card text-xs text-slate-600 space-y-1" style="background:#fffbeb;border-color:#fde68a"><b class="text-sm">Yang perlu diketahui</b>
+  <p>• Berkas dan kartu yang sudah dicetak sebelumnya tidak berubah.</p>
+  <p>• Tautan media sosial, logo/ikon, dan lokasi absen guru tidak ikut berubah.</p>
+  <p>• Nama pada ikon aplikasi (manifest.json) ada di file terpisah dan harus diubah manual.</p></div>`;
+};
+window.nmSimpan=async()=>{
+  const web=$("nmWeb").value.trim(),lem=$("nmLem").value.trim(),E=$("nmMsg");
+  const msg=(t,c)=>{E.textContent=t;E.className="text-sm font-semibold "+c};
+  if(web.length<2)return msg("Nama web minimal 2 karakter.","text-rose-600");
+  if(lem.length<2)return msg("Nama lembaga minimal 2 karakter.","text-rose-600");
+  try{await setDoc(doc(db,"pengaturan","identitas"),{web,lembaga:lem,oleh:me.nama,waktu:new Date().toISOString()})}
+  catch(e){return msg("Gagal menyimpan ("+(e.code||e.message)+").","text-rose-600")}
+  try{localStorage.setItem("myigiNama",JSON.stringify({web,lembaga:lem}))}catch(e){}
+  msg("✅ Tersimpan. Memuat ulang…","text-emerald-700");setTimeout(()=>location.reload(),700);
+};
+window.nmReset=async()=>{
+  if(!confirm("Kembalikan nama web dan nama lembaga ke bawaan ("+NM_DEF.web+")?"))return;
+  try{await setDoc(doc(db,"pengaturan","identitas"),{...NM_DEF,oleh:me.nama,waktu:new Date().toISOString()})}
+  catch(e){return alert("Gagal menyimpan ("+(e.code||e.message)+")")}
+  try{localStorage.removeItem("myigiNama")}catch(e){}
+  location.reload();
+};
+
+// ============ FIREBASE: DEVELOPER mengatur koneksi database (untuk dijual ke klien) ============
+const FB_ISI=[["apiKey","apiKey","AIzaSy..."],["authDomain","authDomain","namaproyek.firebaseapp.com"],["projectId","projectId","namaproyek"],["storageBucket","storageBucket","namaproyek.firebasestorage.app"],["messagingSenderId","messagingSenderId","123456789012"],["appId","appId","1:123456789012:web:abcdef123456"]];
+const fbOk=v=>/^[A-Za-z0-9_:.\-]{1,200}$/.test(v);
+const fbParse=t=>{const o={};FB_KEYS.forEach(k=>{const m=String(t||"").match(new RegExp("[\"']?"+k+"[\"']?\\s*:\\s*[\"']([^\"']+)[\"']"));if(m)o[k]=m[1].trim()});return o};
+const fbBaca=()=>{const o={};FB_KEYS.forEach(k=>{const e=$("fbIn_"+k),v=e?(e.value||"").trim():"";if(v)o[k]=v});return o};
+const fbMsg=(t,c)=>{const e=$("fbMsg");if(e){e.textContent=t;e.className="text-sm font-semibold "+(c||"text-slate-600")}};
+const fbCek=o=>{
+  if(!o.apiKey||!o.projectId||!o.appId)return "apiKey, projectId, dan appId wajib diisi.";
+  if(!/^AIza/.test(o.apiKey))return "apiKey tidak valid (biasanya diawali AIza).";
+  for(const k of FB_KEYS)if(o[k]&&!fbOk(o[k]))return "Isi "+k+" mengandung karakter yang tidak diizinkan.";
+  return "";
+};
+A.Firebase=async()=>{
+  if(!me||!me.dev)return empty("Halaman ini hanya dapat diakses DEVELOPER.");
+  const c=firebaseConfig;
+  return `<div class="card mb-4"><h2 class="font-extrabold">🔥 Database Firebase</h2>
+  <p class="text-xs text-slate-500 mt-1">Dipakai saat web dijual: setiap pembeli sebaiknya memakai proyek Firebase miliknya sendiri. Tempel config dari Firebase Console (Project settings → Your apps → Web app), tes koneksi, lalu unduh <b>index.html</b> baru untuk diserahkan ke pembeli.</p>
+  <div class="mt-3 text-sm"><div>Proyek aktif di perangkat ini: <b>${esc(c.projectId)}</b> <span class="pill ${FB_LOCAL?"bg-amber-100 text-amber-700":"bg-emerald-100 text-emerald-700"}">${FB_LOCAL?"pengaturan perangkat ini":"bawaan file"}</span></div>
+  <div class="text-xs text-slate-500">apiKey: ${esc(String(c.apiKey).slice(0,8))}••••••••</div></div></div>
+  <div class="card space-y-2 mb-4"><h3 class="font-extrabold">Config Firebase baru</h3>
+  <textarea id="fbPaste" class="inp" rows="7" spellcheck="false" placeholder='Tempel di sini, contoh:
+const firebaseConfig = {
+  apiKey: "AIza...",
+  authDomain: "...",
+  projectId: "...",
+  appId: "..."
+};' oninput="fbIsi()"></textarea>
+  <p class="text-xs text-slate-500">Kolom di bawah terisi otomatis dari tempelan. Bisa juga diisi manual.</p>
+  <div class="grid sm:grid-cols-2 gap-2">${FB_ISI.map(([k,l,ph])=>`<div><label class="text-xs text-slate-500">${l}${["apiKey","projectId","appId"].includes(k)?" *":""}</label><input id="fbIn_${k}" class="inp" autocomplete="off" spellcheck="false" placeholder="${ph}"></div>`).join("")}</div>
+  <p id="fbMsg" class="text-sm"></p>
+  <div class="flex flex-wrap gap-2"><button class="btn2" onclick="fbTes()">🔍 Tes koneksi</button><button class="btn2" onclick="fbPakai()">Pakai di perangkat ini</button><button class="btn" onclick="fbUnduh()">⬇ Unduh index.html untuk pembeli</button></div></div>
+  <div class="card space-y-2 mb-4"><h3 class="font-extrabold">Kembalikan ke bawaan file</h3><p class="text-xs text-slate-500">Menghapus pengaturan Firebase yang disimpan di perangkat ini, lalu memakai config yang tertulis di file.</p><button class="btn2" onclick="fbReset()" ${FB_LOCAL?"":'disabled style="opacity:.5"'}>Kembalikan</button></div>
+  <div class="card text-xs text-slate-600 space-y-1" style="background:#fffbeb;border-color:#fde68a"><b class="text-sm">Catatan untuk proyek Firebase pembeli</b>
+  <p>1. Di Firebase Console buat proyek, tambahkan Web app, lalu buat <b>Firestore Database</b>.</p>
+  <p>2. Karena login aplikasi ini tidak memakai Firebase Auth, <b>Rules</b> Firestore harus mengizinkan akses dari aplikasi. Atur sesuai kebijakan Anda dan jelaskan risikonya ke pembeli.</p>
+  <p>3. "Pakai di perangkat ini" hanya mengubah browser ini (untuk uji coba). Agar semua pengguna pindah database, unggah file hasil unduhan ke hosting.</p></div>`;
+};
+window.fbIsi=()=>{const o=fbParse($("fbPaste").value);FB_KEYS.forEach(k=>{if(o[k]&&$("fbIn_"+k))$("fbIn_"+k).value=o[k]})};
+window.fbTes=async()=>{
+  const o=fbBaca(),er=fbCek(o);if(er)return fbMsg(er,"text-rose-600");
+  fbMsg("Menguji koneksi…");
+  let app2=null;
+  try{
+    app2=initializeApp(o,"tes"+Date.now());
+    await Promise.race([getDoc(doc(getFirestore(app2),"pengaturan","tema")),new Promise((_,r)=>setTimeout(()=>r({code:"timeout"}),10000))]);
+    fbMsg("✅ Terhubung ke proyek \""+o.projectId+"\". Database dapat dibaca.","text-emerald-700");
+  }catch(e){
+    const c=e.code||e.message;
+    if(c==="permission-denied")fbMsg("⚠ Proyek ditemukan, tetapi Rules Firestore menolak akses. Atur Rules di Firebase Console, lalu tes lagi.","text-amber-700");
+    else if(c==="timeout"||c==="unavailable")fbMsg("❌ Tidak ada respons. Pastikan Firestore Database sudah dibuat di Firebase Console dan internet aktif.","text-rose-600");
+    else fbMsg("❌ Gagal ("+c+"). Periksa kembali config-nya.","text-rose-600");
+  }
+  if(app2)deleteApp(app2).catch(()=>{});
+};
+window.fbPakai=()=>{
+  const o=fbBaca(),er=fbCek(o);if(er)return fbMsg(er,"text-rose-600");
+  if(!confirm("Pindahkan aplikasi di browser ini ke proyek \""+o.projectId+"\"? Halaman akan dimuat ulang dan Anda perlu masuk lagi. Pengguna lain TIDAK terpengaruh."))return;
+  try{localStorage.setItem("myigiFbCfg",JSON.stringify(o))}catch(e){return fbMsg("Gagal menyimpan pengaturan di browser ini.","text-rose-600")}
+  sessionStorage.removeItem("me");location.reload();
+};
+window.fbReset=()=>{
+  if(!confirm("Kembali memakai config Firebase bawaan file? Halaman akan dimuat ulang dan Anda perlu masuk lagi."))return;
+  try{localStorage.removeItem("myigiFbCfg")}catch(e){}
+  sessionStorage.removeItem("me");location.reload();
+};
+window.fbUnduh=async()=>{
+  const o=fbBaca(),er=fbCek(o);if(er)return fbMsg(er,"text-rose-600");
+  fbMsg("Menyiapkan file…");
+  let src;
+  try{const r=await fetch(location.origin+location.pathname,{cache:"no-store"});if(!r.ok)throw 0;src=await r.text()}
+  catch(e){return fbMsg("Tidak bisa membaca file sumber. Ini biasanya terjadi jika halaman dibuka dari file lokal. Buka lewat alamat hosting (mis. GitHub Pages), lalu coba lagi.","text-rose-600")}
+  const re=/const FB_DEFAULT=\{[^}]*\};/;
+  if(!re.test(src))return fbMsg("Penanda config tidak ditemukan di file sumber (mungkin tersimpan versi lama di cache). Muat ulang halaman lalu coba lagi.","text-rose-600");
+  src=src.replace(re,()=>"const FB_DEFAULT="+JSON.stringify(o)+";");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([src],{type:"text/html"}));a.download="index.html";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  fbMsg("✅ index.html untuk proyek \""+o.projectId+"\" sudah diunduh. Unggah ke hosting pembeli.","text-emerald-700");
 };
 
 // ============ ABSEN KEGIATAN (scan QR siswa) ============
@@ -2678,7 +2813,7 @@ const ppTA=()=>{const n=new Date(),y=n.getFullYear(),s=n.getMonth()>=6?y+1:y;ret
 let PPS={ta:ppTA(),buka:true},PPD=null,ppPads={},ppBuilt=false;
 const getPPset=async()=>{let s={ta:ppTA(),buka:true};try{const d=await getDoc(doc(db,"pengaturan","ppdb"));if(d.exists())s={...s,...d.data()}}catch(e){}PPS=s;return s};
 const rndKode=n=>{const a=new Uint8Array(n),A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";crypto.getRandomValues(a);return[...a].map(v=>A[v%A.length]).join("")};
-const ppQRteks=d=>"MA INSAN GENERASI ISLAMI\nPPDB "+d.ta+"\nNo: "+d.noDaftar+"\nNama: "+d.nama+"\nKode: "+d.kode;
+const ppQRteks=d=>NM.lembaga.toUpperCase()+"\nPPDB "+d.ta+"\nNo: "+d.noDaftar+"\nNama: "+d.nama+"\nKode: "+d.kode;
 const ppQRurl=d=>{const c=document.createElement("canvas");c.width=c.height=420;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,420,420);drawQR(x,20,20,380,ppQRteks(d));return c.toDataURL("image/png")};
 
 const fld=(id,l,o={})=>{
@@ -2724,7 +2859,7 @@ const ppBuild=()=>{
   <div class="card space-y-3"><h2 class="font-extrabold">6. Surat Pernyataan &amp; Tanda Tangan</h2>
    <p class="text-xs text-slate-500">Surat pernyataan dibuat otomatis dari data di atas dan ikut terunduh dalam berkas PDF Anda.</p>
    <label class="flex gap-2 text-sm"><input type="checkbox" id="pp_c1" class="mt-1"><span><b>Pernyataan Keaslian Dokumen.</b> Seluruh data dan dokumen yang saya lampirkan adalah sah dan benar. Jika terbukti palsu, saya bersedia didiskualifikasi.</span></label>
-   <label class="flex gap-2 text-sm"><input type="checkbox" id="pp_c2" class="mt-1"><span><b>Pernyataan Mematuhi Tata Tertib.</b> Saya bersedia menaati peraturan disiplin dan kode etik MA Insan Generasi Islami.</span></label>
+   <label class="flex gap-2 text-sm"><input type="checkbox" id="pp_c2" class="mt-1"><span><b>Pernyataan Mematuhi Tata Tertib.</b> Saya bersedia menaati peraturan disiplin dan kode etik ${esc(NM.lembaga)}.</span></label>
    ${g2(fld("ttdSebagai","Orang tua/wali yang menandatangani",{sel:["Ayah","Ibu","Wali"]}),fld("tglSurat","Tanggal surat",{t:"date"}))}
    <div><div class="flex justify-between items-center"><label class="text-xs text-slate-500">Tanda tangan calon peserta didik <span class="text-rose-600">*</span></label><button class="btn2" onclick="ppPads.siswa.clear()">Hapus</button></div><canvas id="ppSig1" class="sigpad" width="400" height="160"></canvas></div>
    <div><div class="flex justify-between items-center"><label class="text-xs text-slate-500">Tanda tangan orang tua/wali <span class="text-rose-600">*</span></label><button class="btn2" onclick="ppPads.ortu.clear()">Hapus</button></div><canvas id="ppSig2" class="sigpad" width="400" height="160"></canvas></div>
@@ -2813,7 +2948,7 @@ const ppPDF=d=>{
   const L=18,R=192,W=R-L,qr=ppQRurl(d);let y=0,cur="";
   const head=j=>{
     const cx=L+(W-28)/2;
-    p.setFont("helvetica","bold");p.setTextColor(15,81,50);p.setFontSize(14);p.text("MA INSAN GENERASI ISLAMI",cx,17,{align:"center"});
+    p.setFont("helvetica","bold");p.setTextColor(15,81,50);p.setFontSize(14);p.text(NM.lembaga.toUpperCase(),cx,17,{align:"center"});
     p.setFontSize(10);p.setTextColor(28,43,36);p.text("PENERIMAAN PESERTA DIDIK BARU (PPDB)",cx,23,{align:"center"});
     p.setFont("helvetica","normal");p.setFontSize(9);p.text("Tahun Ajaran "+d.ta,cx,28,{align:"center"});
     p.addImage(qr,"PNG",R-25,9,25,25);
@@ -2865,7 +3000,7 @@ const ppPDF=d=>{
   // Surat keaslian
   page("SURAT PERNYATAAN KEASLIAN DOKUMEN");ident();
   para("Dengan ini menyatakan dengan sesungguhnya bahwa:");
-  num(["Seluruh data yang diisikan pada formulir pendaftaran PPDB MA Insan Generasi Islami Tahun Ajaran "+d.ta+" adalah benar dan sesuai dengan keadaan yang sebenarnya.",
+  num(["Seluruh data yang diisikan pada formulir pendaftaran PPDB "+NM.lembaga+" Tahun Ajaran "+d.ta+" adalah benar dan sesuai dengan keadaan yang sebenarnya.",
    "Seluruh dokumen yang diunggah atau dilampirkan, termasuk SKL/ijazah, Kartu Keluarga, dan dokumen pendukung jalur pendaftaran, adalah asli, sah, dan benar.",
    "Apabila di kemudian hari terbukti terdapat data atau dokumen yang dipalsukan atau tidak benar, kami bersedia didiskualifikasi dari proses seleksi atau dibatalkan penerimaannya sebagai peserta didik tanpa menuntut apa pun kepada madrasah.",
    "Surat pernyataan ini dibuat dengan penuh kesadaran dan tanpa paksaan dari pihak mana pun."]);
@@ -2874,7 +3009,7 @@ const ppPDF=d=>{
   // Surat tata tertib
   page("SURAT PERNYATAAN MEMATUHI TATA TERTIB MADRASAH");ident();
   para("Dengan ini menyatakan bersedia dan sanggup:");
-  num(["Mematuhi seluruh peraturan, tata tertib, dan kode etik MA Insan Generasi Islami yang berlaku.",
+  num(["Mematuhi seluruh peraturan, tata tertib, dan kode etik "+NM.lembaga+" yang berlaku.",
    "Hadir tepat waktu, berseragam sesuai ketentuan, serta menjaga akhlak dan sopan santun kepada guru, karyawan, dan sesama siswa.",
    "Mengikuti kegiatan pembelajaran dan kegiatan keagamaan madrasah dengan penuh tanggung jawab.",
    "Tidak terlibat perkelahian, perundungan, penyalahgunaan narkoba, minuman keras, rokok, judi, pornografi, atau perbuatan lain yang melanggar hukum dan norma agama.",
@@ -2886,13 +3021,13 @@ const ppPDF=d=>{
   ens(52);p.setFillColor(251,243,223);p.setDrawColor(200,150,46);p.setLineWidth(.5);p.roundedRect(L,y,W,44,2,2,"FD");
   p.setFont("helvetica","bold");p.setFontSize(11);p.setTextColor(120,80,0);p.text("INFORMASI DAFTAR ULANG",L+4,y+8);
   p.setTextColor(28,43,36);p.setFont("helvetica","normal");p.setFontSize(10);
-  p.text("Saat datang untuk daftar ulang ke MA Insan Generasi Islami, harap membawa:",L+4,y+15);
+  p.text("Saat datang untuk daftar ulang ke "+NM.lembaga+", harap membawa:",L+4,y+15);
   p.setFont("helvetica","bold");p.text("1.  SKL (Surat Keterangan Lulus)",L+8,y+22);p.text("2.  KK (Kartu Keluarga)",L+8,y+28);p.text("3.  Berkas ini (hasil unduhan) yang sudah dicetak",L+8,y+34);
   p.setFont("helvetica","normal");p.setFontSize(8.5);p.text("Petugas akan memindai QR code pada berkas ini di panel admin untuk membuktikan keasliannya.",L+4,y+40.5);
 
   const n=p.getNumberOfPages();
   for(let i=1;i<=n;i++){p.setPage(i);p.setFont("helvetica","normal");p.setFontSize(7.5);p.setTextColor(100);p.setDrawColor(200);p.setLineWidth(.2);p.line(L,284,R,284);
-    p.text("No. Pendaftaran: "+d.noDaftar+"  |  MA Insan Generasi Islami - PPDB "+d.ta,L,288.5);p.text("Keaslian berkas dapat dicek dengan memindai QR code pada panel admin.",L,292.5);p.text("Hal "+i+"/"+n,R,288.5,{align:"right"})}
+    p.text("No. Pendaftaran: "+d.noDaftar+"  |  "+NM.lembaga+" - PPDB "+d.ta,L,288.5);p.text("Keaslian berkas dapat dicek dengan memindai QR code pada panel admin.",L,292.5);p.text("Hal "+i+"/"+n,R,288.5,{align:"right"})}
   return p;
 };
 
@@ -2963,12 +3098,12 @@ window.vpCek=async txt=>{
   const out=$("vpOut");if(!out)return;txt=String(txt||"");
   const no=(txt.match(/^No:\s*(\S+)/m)||[])[1],kode=(txt.match(/^Kode:\s*(\S+)/m)||[])[1];
   const bad=(m)=>{beep(false);out.innerHTML=`<div class="card" style="border:2px solid #e11d48;background:#fff1f2"><div class="text-2xl font-extrabold text-rose-600">❌ TIDAK VALID</div><p class="text-sm mt-1">${esc(m)}</p></div>`;vpBusy=false};
-  if(!no||!kode)return bad("Isi QR bukan berkas PPDB MA Insan Generasi Islami.");
+  if(!no||!kode)return bad("Isi QR bukan berkas PPDB "+NM.lembaga+".");
   out.innerHTML=empty("Memeriksa…");
   let s;try{s=await getDoc(doc(db,"ppdb",no))}catch(e){return bad("Gagal terhubung ke database. Periksa koneksi.")}
   if(!s.exists()||s.data().kode!==kode)return bad("Nomor pendaftaran atau kode tidak cocok dengan data di database. Berkas ini kemungkinan palsu.");
   const d={id:s.id,...s.data()};beep(true);vpBusy=false;
-  out.innerHTML=`<div class="card" style="border:2px solid #16a34a;background:#f0fdf4"><div class="text-2xl font-extrabold text-emerald-700">✅ BERKAS ASLI</div><p class="text-xs text-slate-500">Terdaftar di database MA Insan Generasi Islami</p>
+  out.innerHTML=`<div class="card" style="border:2px solid #16a34a;background:#f0fdf4"><div class="text-2xl font-extrabold text-emerald-700">✅ BERKAS ASLI</div><p class="text-xs text-slate-500">Terdaftar di database ${esc(NM.lembaga)}</p>
    <div class="mt-2 text-sm space-y-0.5"><div><b>${esc(d.nama)}</b></div><div>No. pendaftaran: ${esc(d.noDaftar)}</div><div>NISN: ${esc(d.nisn)}</div><div>Sekolah asal: ${esc(d.sekolah)}</div><div>Jalur: ${esc(d.jalur)}</div><div>Daftar: ${fmtWaktu(d.dibuat)}</div><div>Status: <span class="pill ${ppStat[d.status]||"bg-slate-100"}">${esc(d.status)}</span></div></div>
    <div class="flex flex-wrap gap-2 mt-3"><button class="btn" onclick="ppDetail('${esc(d.id)}')">Lihat data lengkap</button>${d.status==="Menunggu"?`<button class="btn2" onclick="vpOk('${esc(d.id)}')">Tandai Terverifikasi</button>`:""}</div></div>`;
 };
@@ -3137,7 +3272,7 @@ window.tiSimpan=async()=>{const aktif=TIMP.map((x,i)=>({x,gid:$("ti_"+i).value})
 // ---------- slip ----------
 const slipHTML=s=>{const row=(a,b,c)=>`<tr><td style="padding:.3rem 0">${a}</td><td style="padding:.3rem .4rem;color:#64748b;font-size:.75rem">${b}</td><td style="padding:.3rem 0;text-align:right;white-space:nowrap">${c}</td></tr>`;
   const items=s.kom.filter(c=>c.total>0||(!c.tetap&&c.qty>0));
-  return `<div style="font-size:.85rem"><div style="text-align:center"><div style="font-weight:800;font-size:1.1rem;color:#0f5132">MyIgi · MA Insan Generasi Islami</div><div style="font-size:.7rem;letter-spacing:.08em;color:#64748b">SLIP PEMBAYARAN GURU</div><div style="font-weight:700;margin-top:.2rem">Periode ${bulanLbl(s.bulan)}</div></div>
+  return `<div style="font-size:.85rem"><div style="text-align:center"><div style="font-weight:800;font-size:1.1rem;color:#0f5132">${esc(NM.web)} · ${esc(NM.lembaga)}</div><div style="font-size:.7rem;letter-spacing:.08em;color:#64748b">SLIP PEMBAYARAN GURU</div><div style="font-weight:700;margin-top:.2rem">Periode ${bulanLbl(s.bulan)}</div></div>
   <div style="border-top:2px solid #0f5132;border-bottom:1px solid #e5e2d6;margin:.7rem 0;padding:.5rem 0;display:grid;grid-template-columns:auto 1fr;gap:.15rem .7rem"><span style="color:#64748b">Nama</span><b>${esc(s.nama)}</b><span style="color:#64748b">ID Guru</span><span>${esc(s.idGuru)}</span><span style="color:#64748b">Jabatan</span><span>${roleLbl(s.role)}</span><span style="color:#64748b">Status</span><span>${esc(s.sertifikasi||"-")}</span></div>
   <table style="width:100%;border-collapse:collapse"><thead><tr style="border-bottom:1px solid #e5e2d6;text-align:left;font-size:.72rem;color:#64748b"><th style="padding:.3rem 0">Komponen</th><th style="padding:.3rem .4rem">Rincian</th><th style="text-align:right;padding:.3rem 0">Jumlah</th></tr></thead><tbody>
   ${items.map(c=>row(c.n,c.tetap?"tetap":c.qty+" "+c.sat+" × "+rp(c.tarif),rp(c.total))).join("")||row("Belum ada komponen","","Rp 0")}
@@ -3259,14 +3394,14 @@ window.pnHapus=async id=>{if(!confirm("Hapus catatan guru pengganti ini?"))retur
 const CEK=new URLSearchParams(location.search).get("cek");
 if(CEK){(async()=>{
   const o=document.createElement("div");o.id="vrfSiswa";o.style.cssText="position:fixed;inset:0;z-index:200;background:#f6f4ee;overflow:auto;padding:1rem";
-  o.innerHTML=`<div style="max-width:26rem;margin:2rem auto"><div class="text-center mb-4"><div class="text-3xl font-extrabold" style="color:var(--g)">MyIgi</div><div class="text-sm text-slate-500">MA Insan Generasi Islami</div></div><div id="vrfBox" class="card text-center text-slate-500">Memeriksa data…</div><div class="text-center mt-4"><a class="btn2" href="${esc(location.pathname)}">Buka MyIgi</a></div></div>`;
+  o.innerHTML=`<div style="max-width:26rem;margin:2rem auto"><div class="text-center mb-4"><div class="text-3xl font-extrabold" style="color:var(--g)">${esc(NM.web)}</div><div class="text-sm text-slate-500">${esc(NM.lembaga)}</div></div><div id="vrfBox" class="card text-center text-slate-500">Memeriksa data…</div><div class="text-center mt-4"><a class="btn2" href="${esc(location.pathname)}">Buka ${esc(NM.web)}</a></div></div>`;
   document.body.appendChild(o);
   try{
     const nis=String(CEK).replace(/\D/g,"");let sd=nis?await getDoc(doc(db,"siswa",nis)):null;
     if((!sd||!sd.exists())&&/^\d{1,9}$/.test(nis))sd=await getDoc(doc(db,"siswa",nis.padStart(10,"0")));
     if(!sd||!sd.exists())throw 0;
     const x=sd.data();
-    $("vrfBox").innerHTML=`<div style="border:2px solid #16a34a;background:#f0fdf4;border-radius:1rem;padding:1.2rem"><div style="font-size:3rem;line-height:1">✅</div><div class="text-2xl font-extrabold text-emerald-700 mt-1">TERVERIFIKASI</div><p class="text-xs text-slate-500 mt-1">Siswa terdaftar resmi di MA Insan Generasi Islami</p>
+    $("vrfBox").innerHTML=`<div style="border:2px solid #16a34a;background:#f0fdf4;border-radius:1rem;padding:1.2rem"><div style="font-size:3rem;line-height:1">✅</div><div class="text-2xl font-extrabold text-emerald-700 mt-1">TERVERIFIKASI</div><p class="text-xs text-slate-500 mt-1">Siswa terdaftar resmi di ${esc(NM.lembaga)}</p>
     <div class="text-left mt-4 text-sm space-y-2"><div><div class="text-xs text-slate-500">Nama</div><b class="text-base">${esc(x.nama)}</b></div><div><div class="text-xs text-slate-500">Kelas</div><b>${esc(x.kelas)}</b></div><div><div class="text-xs text-slate-500">NISN</div><b class="font-mono">${esc(x.nisn||nis)}</b></div><div><div class="text-xs text-slate-500">Status</div><span class="pill bg-emerald-100 text-emerald-700">Siswa aktif</span></div></div>
     <p class="text-[11px] text-slate-400 mt-4">Diperiksa ${fmtWaktu(new Date().toISOString())}</p></div>`;
   }catch(e){
