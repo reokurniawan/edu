@@ -167,6 +167,30 @@ body:has(#login:not(.hidden)){background:#fff!important}
 .kal-dots i{width:6px;height:6px;border-radius:50%;display:block}
 .kal-ev{display:flex;gap:.6rem;align-items:flex-start;padding:.6rem .7rem;border-radius:.8rem;border:1px solid var(--line,#e5e2d6);margin-top:.5rem}
 .kal-bar{width:5px;align-self:stretch;border-radius:3px;flex:none}
+
+/* ===== TEMA DALAM APLIKASI = SAMA DENGAN BERANDA (putih + biru, ikon berwarna) ===== */
+body:has(#app:not(.hidden)){--g:#2563eb;--g2:#1d4ed8;--gold:#2563eb;--bg:#fff;--card:#fff;--cardS:#fff;--line:#e2e8f0;--ink:#0f172a;--mut:#64748b;--btn:#2563eb;--btnfg:#fff;--btnsh:none;--inp:#fff;--soft:#eff6ff;--nav:#fff;--chat:#f1f5f9;--r:1rem;--rb:.75rem;--rh:1.25rem;--sh:0 1px 3px rgba(15,23,42,.05);--font:'Plus Jakarta Sans',system-ui,sans-serif;--fh:'Plus Jakarta Sans',system-ui,sans-serif;background:#fff!important;color:#0f172a}
+body:has(#app:not(.hidden)) .card,body:has(#app:not(.hidden)) .tile,body:has(#app:not(.hidden)) .mcard{background:#fff!important;border:1px solid #e2e8f0!important;box-shadow:0 1px 3px rgba(15,23,42,.05)!important;border-radius:1rem!important;transform:none}
+body:has(#app:not(.hidden)) .tile:hover,body:has(#app:not(.hidden)) .mcard:hover{border-color:#93c5fd!important;box-shadow:0 12px 26px rgba(37,99,235,.12)!important}
+body:has(#app:not(.hidden)) .hero{background:linear-gradient(135deg,#eff6ff,#e0f2fe)!important;color:#0f172a!important;border:1px solid #bfdbfe!important;border-radius:1.25rem!important}
+body:has(#app:not(.hidden)) .hero:after{border-color:rgba(37,99,235,.12)!important}
+body:has(#app:not(.hidden)) .hstat{background:#fff!important;border:1px solid #dbeafe;color:#0f172a}
+body:has(#app:not(.hidden)) .btn{background:#2563eb!important;color:#fff!important;box-shadow:0 4px 12px rgba(37,99,235,.22)!important}
+body:has(#app:not(.hidden)) .btn:hover{background:#1d4ed8!important;filter:none!important}
+body:has(#app:not(.hidden)) .btn2{background:#fff!important;color:#1e3a8a!important;border:1.5px solid #bfdbfe!important}
+body:has(#app:not(.hidden)) .btn2:hover{background:#eff6ff!important}
+body:has(#app:not(.hidden)) .tab.on,body:has(#app:not(.hidden)) .acc,body:has(#app:not(.hidden)) .sb-av,body:has(#app:not(.hidden)) .sbi.on,body:has(#app:not(.hidden)) .cm.me .cb{background:#2563eb!important;color:#fff!important;border-color:#2563eb!important}
+body:has(#app:not(.hidden)) .inp{background:#f8fafc!important;border:1.5px solid #e2e8f0!important;color:#0f172a!important}
+body:has(#app:not(.hidden)) .inp:focus{outline:none;border-color:#2563eb!important;background:#fff!important}
+body:has(#app:not(.hidden)) .topbar{background:rgba(255,255,255,.92);backdrop-filter:blur(10px)}
+body:has(#app:not(.hidden)) .sbi:hover:not(.on){background:#eff6ff}
+body:has(#app:not(.hidden)) .menu,body:has(#app:not(.hidden)) .modal-box{background:#fff!important;border-color:#e2e8f0!important}
+body:has(#app:not(.hidden)) .mi:hover{background:#eff6ff!important}
+body:has(#app:not(.hidden)) .msec{color:#64748b}
+body:has(#app:not(.hidden)) [style*="#fbf3df"]{background:#eff6ff!important}
+body:has(#app:not(.hidden)) .ppband{background:#eff6ff!important;border-color:#bfdbfe!important}
+body:has(#app:not(.hidden)) .tile .text-3xl,body:has(#app:not(.hidden)) .tile>span:first-child{filter:none}
+body:has(#app:not(.hidden)) .btn2[style*="#be123c"]{color:#be123c!important}
 </style>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
@@ -460,30 +484,13 @@ if(saved)window.setTema(saved,true);
 </div></header>
 
 <!-- HERO -->
-<section id="lp-beranda" class="lp2-hero"><div class="max-w-6xl mx-auto px-4 pt-12 pb-14 sm:pt-16 grid lg:grid-cols-[1.1fr_1fr] gap-10 items-center">
- <div>
+<section id="lp-beranda" class="lp2-hero"><div class="max-w-6xl mx-auto px-4 pt-14 pb-14 sm:pt-20 text-center">
+ <div class="max-w-3xl mx-auto">
   <span class="lp2-badge">✨ Portal Digital Madrasah</span>
   <h1 class="text-4xl sm:text-5xl font-extrabold mt-5 leading-[1.12]" style="color:#0f172a">Madrasah digital,<br><span class="lp2-grad">belajar makin optimal.</span></h1>
-  <p class="mt-5 text-base sm:text-lg text-slate-600 max-w-xl">MyIgi menyatukan jadwal pelajaran, kehadiran guru, absensi, kalender kegiatan, pembayaran, hingga pengumuman madrasah dalam satu aplikasi yang rapi dan mudah dipakai.</p>
-  <div class="flex flex-wrap gap-3 mt-8"><button class="lp-btn" onclick="openLogin()">Masuk ke MyIgi →</button><a href="#fitur" class="lp-btn2">Lihat fitur</a><button class="lp-btn2" onclick="openPPDB()">📋 Daftar PPDB</button></div>
-  <div class="flex flex-wrap gap-2 mt-8"><span class="lp2-chip" style="background:#dcfce7;color:#166534">✅ Absensi otomatis</span><span class="lp2-chip" style="background:#dbeafe;color:#1d4ed8">📅 Kalender kegiatan</span><span class="lp2-chip" style="background:#fef3c7;color:#92400e">👩‍🏫 Kehadiran guru</span><span class="lp2-chip" style="background:#fce7f3;color:#9d174d">📲 Bisa dipasang di HP</span></div>
- </div>
- <div class="lp2-mock-wrap">
-  <div class="lp2-mock">
-   <div class="flex items-center justify-between"><div><div class="text-[11px] text-slate-400 font-semibold">Beranda siswa</div><div class="font-extrabold text-slate-800">Senin, 19 Desember</div></div><div class="lp2-av">👤</div></div>
-   <div class="grid grid-cols-7 gap-1 mt-4 text-center text-[10px] font-bold text-slate-400"><span>S</span><span>S</span><span>R</span><span>K</span><span>J</span><span>S</span><span style="color:#ef4444">M</span></div>
-   <div class="grid grid-cols-7 gap-1 mt-1 text-center text-xs font-semibold text-slate-600">
-    <span class="lp2-d">12</span><span class="lp2-d">13</span><span class="lp2-d">14</span><span class="lp2-d lp2-d-b" style="--c:#f59e0b">15</span><span class="lp2-d">16</span><span class="lp2-d">17</span><span class="lp2-d" style="color:#ef4444">18</span>
-    <span class="lp2-d lp2-d-on">19</span><span class="lp2-d">20</span><span class="lp2-d lp2-d-b" style="--c:#2563eb">21</span><span class="lp2-d">22</span><span class="lp2-d lp2-d-b" style="--c:#16a34a">23</span><span class="lp2-d">24</span><span class="lp2-d" style="color:#ef4444">25</span>
-   </div>
-   <div class="mt-4 space-y-2">
-    <div class="lp2-row"><span class="lp2-ic" style="background:#dbeafe">📖</span><div class="flex-1 min-w-0"><b class="text-[13px] block">Matematika</b><span class="text-[11px] text-slate-500">07.00 – 08.30 · Bpk. Ahmad</span></div><span class="lp2-st" style="background:#dcfce7;color:#166534">Hadir</span></div>
-    <div class="lp2-row"><span class="lp2-ic" style="background:#fef3c7">🕌</span><div class="flex-1 min-w-0"><b class="text-[13px] block">Fikih</b><span class="text-[11px] text-slate-500">08.30 – 10.00 · Ibu Siti</span></div><span class="lp2-st" style="background:#dbeafe;color:#1d4ed8">Berlangsung</span></div>
-    <div class="lp2-row"><span class="lp2-ic" style="background:#fce7f3">🌍</span><div class="flex-1 min-w-0"><b class="text-[13px] block">Bahasa Inggris</b><span class="text-[11px] text-slate-500">10.15 – 11.45 · Ibu Dina</span></div><span class="lp2-st" style="background:#f1f5f9;color:#64748b">Belum mulai</span></div>
-   </div>
-  </div>
-  <div class="lp2-float" style="top:-14px;right:-6px;background:#16a34a">✓</div>
-  <div class="lp2-float" style="bottom:36px;left:-18px;background:#f59e0b;width:40px;height:40px">🔔</div>
+  <p class="mt-5 text-base sm:text-lg text-slate-600 max-w-xl mx-auto">MyIgi menyatukan jadwal pelajaran, kehadiran guru, absensi, kalender kegiatan, pembayaran, hingga pengumuman madrasah dalam satu aplikasi yang rapi dan mudah dipakai.</p>
+  <div class="flex flex-wrap justify-center gap-3 mt-8"><button class="lp-btn" onclick="openLogin()">Masuk ke MyIgi →</button><a href="#fitur" class="lp-btn2">Lihat fitur</a><button class="lp-btn2" onclick="openPPDB()">📋 Daftar PPDB</button></div>
+  <div class="flex flex-wrap justify-center gap-2 mt-8"><span class="lp2-chip" style="background:#dcfce7;color:#166534">✅ Absensi otomatis</span><span class="lp2-chip" style="background:#dbeafe;color:#1d4ed8">📅 Kalender kegiatan</span><span class="lp2-chip" style="background:#fef3c7;color:#92400e">👩‍🏫 Kehadiran guru</span><span class="lp2-chip" style="background:#fce7f3;color:#9d174d">📲 Bisa dipasang di HP</span></div>
  </div>
 </div>
 <div class="max-w-6xl mx-auto px-4 pb-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -827,7 +834,7 @@ const fileB64=f=>new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.r
 const S={
 Beranda:async()=>{
   const [pel,pr,ab,jd]=await Promise.all([all("pelanggaran"),all("prestasi"),getDocs(query(collection(db,"absensi"),where("nisn","==",me.nisn))).then(r=>r.docs.map(d=>d.data())),getJD()]);
-  await kalLoad();setTimeout(()=>sjStart(jd),0);
+  await kalLoad();setTimeout(()=>{sjStart(jd);kalStart()},0);
   const mine=a=>a.filter(x=>x.nisn===me.nisn);
   const cnt=v=>mine(ab).filter(x=>x.status===v).length;
   return `<section class="hero p-6 space-y-3"><p class="text-sm opacity-80">Assalamu'alaikum,</p>
@@ -1550,14 +1557,16 @@ window.exportRekap=()=>{if(isGuruRole())return alert("Fitur download rekapitulas
 };
 
 // ============ KALENDER KEGIATAN (diisi admin/developer, tampil di beranda guru & siswa) ============
-// Disimpan di dokumen pengaturan/kalender (tidak perlu koleksi baru di Firestore).
+// Disimpan di koleksi "kegiatan" (koleksi yang sudah dipakai aplikasi) dengan penanda kal:true.
 const KAL_JENIS={Ujian:"#ef4444",Rapat:"#f59e0b",Keagamaan:"#16a34a",Lomba:"#8b5cf6",Libur:"#ec4899",Lainnya:"#2563eb"};
 const BULAN_ID=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const kPad=n=>String(n).padStart(2,"0");
 const KAL={y:new Date().getFullYear(),m:new Date().getMonth(),sel:today(),items:[],form:false,edit:""};
 const kalCanEdit=()=>isAdmin&&!isGuruRole();
-const kalLoad=async()=>{try{const d=await getDoc(doc(db,"pengaturan","kalender"));KAL.items=d.exists()&&Array.isArray(d.data().items)?d.data().items:[]}catch(e){console.error("Kalender:",e);KAL.items=[]}};
-const kalSave=()=>setDoc(doc(db,"pengaturan","kalender"),{items:KAL.items,diubah:new Date().toISOString(),oleh:me.nama||""});
+const kalMap=docs=>docs.filter(d=>d.data().kal).map(d=>{const x=d.data();return {id:d.id,judul:x.judul||x.nama||"",tgl:x.tgl||"",tglAkhir:x.tglAkhir||"",jenis:x.jenis||"Lainnya",ket:x.ket||""}}).filter(x=>x.tgl);
+const kalLoad=async()=>{try{KAL.items=kalMap((await getDocs(collection(db,"kegiatan"))).docs)}catch(e){console.error("Kalender:",e);KAL.items=[]}};
+const kgAll=async()=>(await all("kegiatan")).filter(x=>!x.kal);
+window.kalStart=()=>{try{const u=onSnapshot(collection(db,"kegiatan"),s=>{KAL.items=kalMap(s.docs);kalDraw()},e=>console.error("Kalender live:",e));window.__sj=(window.__sj||[]).concat([u])}catch(e){console.error(e)}};
 const kalOn=(e,t)=>t>=e.tgl&&t<=(e.tglAkhir||e.tgl);
 const kalRange=e=>tglTxt(e.tgl)+(e.tglAkhir&&e.tglAkhir!==e.tgl?" – "+tglTxt(e.tglAkhir):"");
 const kalEv=e=>`<div class="kal-ev"><span class="kal-bar" style="background:${KAL_JENIS[e.jenis]||"#2563eb"}"></span><div class="flex-1 min-w-0"><div class="flex flex-wrap items-center gap-2"><b class="text-sm">${esc(e.judul)}</b><span class="pill" style="background:${KAL_JENIS[e.jenis]||"#2563eb"}22;color:${KAL_JENIS[e.jenis]||"#2563eb"}">${esc(e.jenis||"Lainnya")}</span></div><div class="text-xs text-slate-500 mt-0.5">${kalRange(e)}</div>${e.ket?`<div class="text-xs mt-1" style="white-space:pre-line">${esc(e.ket)}</div>`:""}</div>${kalCanEdit()?`<div class="flex flex-col gap-1"><button class="btn2" onclick="kalForm('${e.id}')">Ubah</button><button class="btn2" style="color:#be123c" onclick="kalHapus('${e.id}')">Hapus</button></div>`:""}</div>`;
@@ -1592,16 +1601,14 @@ window.kalSimpan=async()=>{
   const judul=$("kfJ").value.trim(),tgl=$("kfT").value,tglAkhir=$("kfA").value,jenis=$("kfK").value,ket=$("kfD").value.trim();
   if(!judul||!tgl)return alert("Isi nama kegiatan dan tanggal mulai.");
   if(tglAkhir&&tglAkhir<tgl)return alert("Tanggal 'Sampai' tidak boleh sebelum tanggal mulai.");
-  await kalLoad();
-  const id=KAL.edit||("k"+Date.now().toString(36)),o={id,judul,tgl,tglAkhir:tglAkhir&&tglAkhir!==tgl?tglAkhir:"",jenis,ket,oleh:me.nama||""},bak=KAL.items.slice(),i=KAL.items.findIndex(x=>x.id===id);
-  if(i>=0)KAL.items[i]=o;else KAL.items.push(o);
-  try{await kalSave()}catch(e){KAL.items=bak;return alert("Kegiatan gagal tersimpan ("+(e.code||e.message)+"). Periksa Rules Firestore untuk dokumen pengaturan/kalender.")}
+  const o={kal:true,nama:judul,judul,tgl,tglAkhir:tglAkhir&&tglAkhir!==tgl?tglAkhir:"",jenis,ket,oleh:me.nama||"",dibuat:new Date().toISOString()};
+  try{if(KAL.edit)await setDoc(doc(db,"kegiatan",KAL.edit),o);else await addDoc(collection(db,"kegiatan"),o);await kalLoad()}
+  catch(er){return alert("Kegiatan gagal tersimpan ("+(er.code||er.message)+"). Jika 'permission-denied', izinkan koleksi 'kegiatan' di Rules Firestore.")}
   KAL.form=false;KAL.edit="";KAL.sel=tgl;KAL.y=+tgl.slice(0,4);KAL.m=+tgl.slice(5,7)-1;kalDraw();
 };
 window.kalHapus=async id=>{
   if(!confirm("Hapus kegiatan ini dari kalender?"))return;
-  await kalLoad();const bak=KAL.items.slice();KAL.items=KAL.items.filter(x=>x.id!==id);
-  try{await kalSave()}catch(e){KAL.items=bak;return alert("Gagal menghapus ("+(e.code||e.message)+").")}
+  try{await deleteDoc(doc(db,"kegiatan",id));await kalLoad()}catch(er){return alert("Gagal menghapus ("+(er.code||er.message)+")")}
   kalDraw();
 };
 
@@ -1673,7 +1680,7 @@ A.Menu=async()=>{
   const nb={LayananMandiri:ly.filter(x=>x.status!=="Sudah Ditanggapi").length,Bantuan:bt.filter(x=>!x.balasan).length,PPDB:pp.filter(x=>x.status==="Menunggu").length,LaporanBug:nBug,BayarMasuk:bs.filter(x=>x.status!=="SUKSES").length};
   const kls=new Set(siswa.map(x=>x.kelas)).size;
   if(fotoMe===null)fotoMe=await kgFotoGet(kgSelfId());
-  sbBadges(nb);await kalLoad();
+  sbBadges(nb);await kalLoad();setTimeout(()=>{sjStop();kalStart()},0);
   const tgl=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   return `<section class="hero p-6"><div class="relative z-10" style="display:flex;align-items:center;gap:1rem"><button type="button" title="Ubah foto di Kartu ID" onclick="go('KartuGuru')" style="width:84px;height:112px;flex:none;border-radius:14px;overflow:hidden;border:3px solid rgba(255,255,255,.85);background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;padding:0">${fotoMe?`<img src="${fotoMe}" style="width:100%;height:100%;object-fit:cover" alt="Foto profil">`:`<span style="font-size:2.4rem;opacity:.75">👤</span>`}</button><div style="min-width:0"><p class="text-sm opacity-80">Assalamu'alaikum,</p><h1 class="text-xl sm:text-2xl font-extrabold leading-tight">${esc(me.nama)}</h1><p class="text-xs mt-1" style="opacity:.92">${me.idGuru?"ID: "+esc(me.idGuru)+" · ":""}${esc(roleLbl(me.role))}</p><p class="text-xs opacity-75 mt-0.5">${tgl}</p></div></div>
   <div class="grid grid-cols-3 gap-3 mt-5 relative z-10"><div class="hstat"><div class="text-2xl font-extrabold">${siswa.length}</div><div class="text-[11px] opacity-80">Siswa</div></div><div class="hstat"><div class="text-2xl font-extrabold">${gu.length}</div><div class="text-[11px] opacity-80">Guru</div></div><div class="hstat"><div class="text-2xl font-extrabold">${kls}</div><div class="text-[11px] opacity-80">Kelas</div></div></div></section><div id="prBanner"></div>${me.dev&&MT.on?`<button class="card w-full text-left mt-3" style="border-color:#fecdd3;background:#fff1f2" onclick="go('Server')"><b class="text-rose-700">🛑 Web sedang dimatikan (${esc(MT.alasan||"-")})</b><div class="text-xs text-slate-600">Hanya DEVELOPER yang bisa mengakses. Ketuk untuk membuka Kontrol Server.</div></button>`:""}`
@@ -2912,7 +2919,7 @@ const beep=ok=>{try{const C=new (window.AudioContext||window.webkitAudioContext)
 const kgSort=a=>a.sort((x,y)=>((y.tgl||"")+(y.dibuat||""))>((x.tgl||"")+(x.dibuat||""))?1:-1);
 
 A.Kegiatan=async()=>{
-  const [ks,hd]=await Promise.all([all("kegiatan"),all("kehadiranKegiatan")]);
+  const [ks,hd]=await Promise.all([kgAll(),all("kehadiranKegiatan")]);
   kgSort(ks);
   return `<div class="card space-y-2 mb-4"><h2 class="font-extrabold">🎯 Buat kegiatan baru</h2>
   <input id="kgNama" class="inp" placeholder="Nama kegiatan (mis. Upacara Senin, Maulid Nabi)">
@@ -3003,7 +3010,7 @@ window.kgBerhenti=async()=>{
 // ============ REKAP ABSEN KEGIATAN ============
 let RG=null;
 A.RekapKegiatan=async()=>{
-  const ks=kgSort(await all("kegiatan")),kl=[...new Set(siswa.map(x=>x.kelas))].sort(),pre=window.rgPre||"";window.rgPre="";
+  const ks=kgSort(await kgAll()),kl=[...new Set(siswa.map(x=>x.kelas))].sort(),pre=window.rgPre||"";window.rgPre="";
   return `<div class="card space-y-2 mb-4"><h2 class="font-extrabold">📊 Rekap absen kegiatan</h2>
   <select id="rgK" class="inp" onchange="loadRkg()"><option value="">Semua kegiatan (ringkasan)</option>${ks.map(k=>`<option value="${esc(k.id)}" ${k.id===pre?"selected":""}>${esc(k.nama)} - ${esc(k.tgl)}</option>`).join("")}</select>
   <select id="rgKls" class="inp" onchange="loadRkg()"><option value="">Semua kelas</option>${kl.map(x=>`<option>${esc(x)}</option>`).join("")}</select>
@@ -3011,7 +3018,7 @@ A.RekapKegiatan=async()=>{
 };
 window.loadRkg=async()=>{
   const kid=$("rgK").value,kls=$("rgKls").value;$("rgOut").innerHTML=empty("Memuat…");
-  const [ks,hd]=await Promise.all([all("kegiatan"),all("kehadiranKegiatan")]);
+  const [ks,hd]=await Promise.all([kgAll(),all("kehadiranKegiatan")]);
   if(!$("rgOut"))return;
   const sis=siswa.filter(s=>!kls||s.kelas===kls).sort((a,b)=>a.kelas===b.kelas?(a.nama>b.nama?1:-1):(a.kelas>b.kelas?1:-1));
   const th=c=>`<th class="p-3 ${c||""}">`;
