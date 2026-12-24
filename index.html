@@ -60,6 +60,9 @@ html{scroll-behavior:smooth}
 .soc .si{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
 .modal{position:fixed;inset:0;background:rgba(10,35,24,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:100}
 .modal.hidden{display:none}
+#login .bantu-fab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:45;width:58px;height:58px;border-radius:50%;background:#2563eb;color:#fff;border:3px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 26px rgba(37,99,235,.42)}
+#login .bantu-fab:hover{background:#1d4ed8}
+#login .bantu-fab:focus-visible{outline:3px solid #93c5fd;outline-offset:3px}
 .modal-box{background:#fff;border-radius:1.25rem;width:100%;max-width:24rem;padding:1.5rem;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.28)}
 .modal-x{position:absolute;right:.8rem;top:.8rem;width:32px;height:32px;border-radius:50%;font-size:1.3rem;line-height:1;color:#64748b}
 .modal-x:hover{background:#f1efe6}
@@ -595,6 +598,9 @@ if(saved)window.setTema(saved,true);
    <div class="card" style="background:#fbf3df;border-color:#ecd9a0"><b>📌 Saat daftar ulang ke sekolah, bawa:</b><ol class="list-decimal ml-5 mt-1 text-sm space-y-0.5"><li><b>SKL</b> (Surat Keterangan Lulus)</li><li><b>KK</b> (Kartu Keluarga)</li><li><b>Berkas yang diunduh</b> setelah mengisi formulir (dicetak)</li></ol><p class="text-xs text-slate-500 mt-2">Simpan nomor pendaftaran Anda. Jika berkas hilang, unduh ulang lewat menu "Unduh ulang berkas".</p></div>
    <button class="btn2 w-full" onclick="closePPDB()">Selesai</button></div>
 </div></div>
+
+<!-- TOMBOL MELAYANG PUSAT BANTUAN (hanya sebelum login) -->
+<button type="button" class="bantu-fab" onclick="bukaBantuan()" aria-label="Pusat Bantuan" title="Pusat Bantuan"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></button>
 
 <!-- POP UP LOGIN -->
 <div id="loginModal" class="modal hidden" onclick="if(event.target===this)closeLogin()">
@@ -1720,6 +1726,31 @@ window.kirimBug=async()=>{
   }catch(e){B.disabled=false;B.textContent="Kirim";E.textContent="Gagal mengirim ("+(e.message||e.code)+"). Coba lagi.";E.classList.remove("hidden");return}
   modal(`<div class="text-center space-y-3 py-2"><div style="font-size:3rem;line-height:1">✅</div><h3 class="font-extrabold">Laporan Anda sudah terkirim</h3><p class="text-sm text-slate-500">Terima kasih, laporan akan segera ditinjau.</p><button class="btn w-full" onclick="closeModal()">Tutup</button></div>`)};
 
+// ---- PUSAT BANTUAN sebelum login: masuk ke menu Laporan BUG milik DEVELOPER ----
+window.bukaBantuan=()=>{
+  modal(`<h3 class="font-extrabold">🎧 Pusat Bantuan</h3><p class="text-sm text-slate-500 mt-1">Tulis kendala Anda, laporan akan dikirim ke developer.</p>`
+   +lbl("Nama lengkap",`<input id="bnNama" class="inp" maxlength="80" autocomplete="name">`)
+   +lbl("Saya adalah",`<select id="bnPeran" class="inp"><option>Siswa</option><option>Guru</option><option>Orang Tua/Wali</option><option>Pengunjung</option></select>`)
+   +lbl("NISN / ID Guru (opsional)",`<input id="bnId" class="inp" maxlength="30">`)
+   +lbl("Nomor WhatsApp",`<input id="bnWa" class="inp" type="tel" inputmode="tel" maxlength="18" placeholder="08xxxxxxxxxx" autocomplete="tel">`)
+   +lbl("Jelaskan kendala",`<textarea id="bnIsi" class="inp" rows="4" maxlength="2000" placeholder="Contoh: tidak bisa masuk, muncul tulisan sandi salah"></textarea>`)
+   +lbl("Foto/screenshot (opsional)",`<input id="bnFoto" type="file" accept="image/*" class="inp">`)
+   +`<p id="bnErr" class="text-sm text-rose-600 hidden mt-2" role="alert"></p>`
+   +`<div class="flex gap-2 mt-4"><button id="bnKirim" class="btn flex-1" onclick="kirimKendala()">Kirim</button><button class="btn2" onclick="closeModal()">Batal</button></div>`)};
+window.kirimKendala=async()=>{
+  const v=id=>$(id).value.trim(),nama=v("bnNama"),wa=v("bnWa"),isi=v("bnIsi"),f=$("bnFoto").files[0],E=$("bnErr"),B=$("bnKirim");
+  const salah=t=>{E.textContent=t;E.classList.remove("hidden")};
+  E.classList.add("hidden");
+  if(nama.length<3)return salah("Isi nama lengkap Anda.");
+  if(!/^(\+?62|0)8\d{7,12}$/.test(wa.replace(/[\s-]/g,"")))return salah("Isi nomor WhatsApp yang benar, contoh 081234567890.");
+  if(isi.length<10)return salah("Jelaskan kendala Anda minimal 10 karakter.");
+  B.disabled=true;B.textContent="Mengirim…";
+  try{
+    const foto=f?await imgData(f):"";
+    await addDoc(collection(db,"laporanBug"),{nama,peran:v("bnPeran"),idUser:v("bnId")||"-",kelas:"",wa:wa.replace(/[\s-]/g,""),sumber:"Sebelum login",isi,foto,waktu:new Date().toISOString()});
+  }catch(e){B.disabled=false;B.textContent="Kirim";return salah("Gagal mengirim ("+(e.message||e.code)+"). Coba lagi.")}
+  modal(`<div class="text-center space-y-3 py-2"><div style="font-size:3rem;line-height:1">✅</div><h3 class="font-extrabold">Kendala Anda sudah terkirim</h3><p class="text-sm text-slate-500">Developer akan meninjau laporan Anda.</p><button class="btn w-full" onclick="closeModal()">Tutup</button></div>`)};
+
 window.lihatFoto=id=>{const x=(window.BUGV||[]).find(v=>v.id===id);if(!x||!x.foto)return;
   modal(`<img src="${esc(x.foto)}" style="width:100%;border-radius:.75rem"><button class="btn w-full mt-3" onclick="closeModal()">Tutup</button>`)};
 window.hapusBug=async id=>{
@@ -1732,6 +1763,7 @@ A.LaporanBug=async()=>{
   const r=(await all("laporanBug")).sort((a,b)=>b.waktu>a.waktu?1:-1);window.BUGV=r;
   return `<h2 class="font-extrabold mb-2">🐞 Laporan BUG</h2><p class="text-sm text-slate-500 mb-3">${r.length} laporan masuk.</p>`
    +dfList("bug",r,{dateOf:x=>x.waktu,empty:"Belum ada laporan bug.",render:x=>`<div class="card mb-2"><div class="flex justify-between gap-2"><div><b>${esc(x.nama)}</b> <span class="pill bg-sky-100 text-sky-700">${esc(x.peran)}</span>${x.kelas?` <span class="pill bg-emerald-100 text-emerald-700">${esc(x.kelas)}</span>`:""}<div class="text-xs text-slate-500 mt-0.5">${esc(x.idUser||"-")} · ${esc(new Date(x.waktu).toLocaleString("id-ID"))}</div></div><button class="btn2 h-fit" onclick="hapusBug('${x.id}')">Hapus</button></div>
+   ${x.sumber?`<div class="mt-2"><span class="pill bg-amber-100 text-amber-700">${esc(x.sumber)}</span></div>`:""}${x.wa?`<a class="btn2 inline-block mt-2" target="_blank" rel="noopener" href="https://wa.me/${esc(String(x.wa).replace(/\D/g,"").replace(/^0/,"62"))}">Balas via WhatsApp (${esc(x.wa)})</a>`:""}
    <div class="text-sm mt-2 whitespace-pre-line">${esc(x.isi)}</div>${x.foto?`<img src="${esc(x.foto)}" class="mt-2 rounded-xl border cursor-pointer" style="max-height:180px" onclick="lihatFoto('${x.id}')">`:""}</div>`})};
 
 // ---- INFORMASI (pop up setelah login) ----
