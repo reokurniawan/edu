@@ -793,7 +793,7 @@ function start(){
    +`<button class="mi" style="color:#be123c" onclick="logout()">${IC.out}<span>Keluar</span></button>`;
   $("acc").innerHTML=IC.user+'<span id="bdg2" class="bdg2" style="display:none"></span>';sbBuild();
   go(isAdmin?"Menu":"Beranda");
-  if(!isAdmin)refreshBadge();
+  if(!isAdmin){refreshBadge();fsGet(me.nisn).then(f=>{fsMe=f;fsSide()})}
   tampilInfo();
 }
 window.go=async n=>{
@@ -843,8 +843,9 @@ Beranda:async()=>{
   await kalLoad();setTimeout(()=>{sjStart(jd);kalStart()},0);
   const mine=a=>a.filter(x=>x.nisn===me.nisn);
   const cnt=v=>mine(ab).filter(x=>x.status===v).length;
-  return `<section class="hero p-6 space-y-3"><p class="text-sm opacity-80">Assalamu'alaikum,</p>
-  <h1 class="text-2xl sm:text-3xl font-extrabold">${esc(me.nama)}</h1>
+  if(fsMe===null)fsMe=await fsGet(me.nisn);
+  return `<section class="hero p-6 space-y-3"><div class="relative z-10" style="display:flex;align-items:center;gap:1rem"><button type="button" id="fsHero" title="Ubah foto profil" onclick="fsMenu()" style="width:84px;height:112px;flex:none;border-radius:14px;overflow:hidden;border:3px solid rgba(255,255,255,.85);background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;padding:0">${fsAva(fsMe)}</button><div style="min-width:0"><p class="text-sm opacity-80">Assalamu'alaikum,</p>
+  <h1 class="text-xl sm:text-3xl font-extrabold leading-tight">${esc(me.nama)}</h1><p class="text-xs mt-1 opacity-80">Ketuk foto untuk mengubah</p></div></div>
   <div class="flex gap-8 text-sm pt-2"><div><div class="opacity-70 text-xs">NISN</div><b>${esc(me.nisn)}</b></div><div><div class="opacity-70 text-xs">Kelas</div><b>${esc(me.kelas)}</b></div></div></section>
   <section class="grid grid-cols-3 gap-3 mt-4">${[["Jadwal","📅"],["Nilai","📝"],["Pembayaran","💳"]].map(([t,i])=>`<button class="tile" onclick="go('${t}')"><span class="text-3xl">${i}</span><span class="text-sm font-bold">${t}</span></button>`).join("")}</section>
   <section class="mt-3"><button class="card w-full flex items-center gap-3 text-left" style="border-color:var(--g)" onclick="go('Bayar')"><span class="text-3xl">💸</span><span><b class="block">Bayar</b><span class="text-xs text-slate-500">Bayar lewat QRIS dan kirim bukti transfer</span></span></button></section>
@@ -998,7 +999,7 @@ window.simpanSiswaBaru=async()=>{let nisn=$("tsn").value.trim().replace(/\D/g,""
   const d={nisn,nama,kelas,tingkat:parseInt(kelas)||"",tempatLahir:$("ts2").value.trim(),jk:$("tsj").value,status:$("tss").value.trim()||"Aktif",tglLahir:tg||"",tgl:ddmmyyyy(tg)};
   try{await setDoc(doc(db,"siswa",nisn),d)}catch(e){return alert("Gagal menyimpan ("+(e.code||e.message)+")")}
   closeModal();alert("Siswa "+nama+" berhasil ditambahkan.");go("Siswa")};
-const NISN_COLS=["absensi","pelanggaran","prestasi","nilai","pembayaranData","pembayaranCatatan","layanan","bantuan","kehadiranKegiatan","pembayaranSiswa","buktiBayar"];
+const NISN_COLS=["absensi","pelanggaran","prestasi","nilai","pembayaranData","pembayaranCatatan","layanan","bantuan","kehadiranKegiatan","pembayaranSiswa","buktiBayar","fotoSiswa","syaratUjian"];
 window.saveSiswa=async id=>{const nama=$("esn").value.trim(),kelas=$("esk").value.trim().toUpperCase(),tg=$("est").value;
   const x=siswa.find(v=>v.id===id);if(!x)return;
   let nn=$("esnisn").value.trim().replace(/\D/g,"");if(/^\d{6,9}$/.test(nn))nn=nn.padStart(10,"0");
@@ -1672,7 +1673,7 @@ IC.chat=svg('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2
 const MENU=[
  ["Akademik",[["Jadwal","📅","Jadwal pelajaran semua kelas","#e0f2fe"],["Absensi","✅","Catat kehadiran harian","#dcfce7"],["Nilai","📝","Input nilai per kelas, mapel & ujian","#ecfccb","Input Nilai"],["Rekap","🗓️","Rekap kehadiran & ekspor Excel","#ede9fe","Rekap Kehadiran"],["Jurnal","📓","Isi jurnal mengajar guru","#fce7f3","Jurnal Guru"],["Presensi","📸","Absen guru dengan kamera & lokasi","#fee2e2","Presensi Guru"],["LaporanGuru","📊","Laporan bulanan guru (khusus admin)","#fef3c7","Laporan Bulanan Guru"],["Peringatan","🔔","Pengingat: tidak mengajar, jurnal & absensi belum diisi","#ffe4e6","Peringatan Guru"]]],
  ["Keuangan Guru",[["GajiGuru","💰","Hitung & kelola pembayaran guru","#d1fae5","Pembayaran Guru"],["SlipGaji","🧾","Slip gaji guru","#fef3c7","Slip Gaji"],["Pengganti","🔁","Guru pengganti jam kosong","#e0f2fe","Guru Pengganti"]]],
- ["Data Madrasah",[["Siswa","🎓","Upload & kelola data siswa","#e0e7ff"],["Guru","👩‍🏫","Akun & sandi guru","#ccfbf1"],["GuruPiket","🛡️","Atur guru piket harian (Clock In 06.30)","#fef3c7","Guru Piket"],["KartuGuru","🪪","ID card guru & foto profil","#fef3c7","Kartu ID Guru"]]],
+ ["Data Madrasah",[["Siswa","🎓","Upload & kelola data siswa","#e0e7ff"],["FotoSiswa","📷","Upload foto profil siswa per kelas","#dbeafe","Foto Siswa"],["SyaratUjian","📋","Status syarat ujian siswa per kelas","#dcfce7","Syarat Ujian"],["Guru","👩‍🏫","Akun & sandi guru","#ccfbf1"],["GuruPiket","🛡️","Atur guru piket harian (Clock In 06.30)","#fef3c7","Guru Piket"],["KartuGuru","🪪","ID card guru & foto profil","#fef3c7","Kartu ID Guru"]]],
  ["Kesiswaan",[["Pelanggaran","⚠️","Catatan kedisiplinan","#ffe4e6"],["Prestasi","🏆","Capaian & penghargaan siswa","#fef9c3"]]],
  ["PPDB",[["PPDB","📋","Data pendaftar & unduh berkas PDF","#fef3c7","Data PPDB"],["VerifPPDB","🔍","Scan QR cek keaslian berkas","#dcfce7","Verifikasi QR"]]],
  ["Layanan",[["Pengumuman","📢","Kirim info ke semua siswa","#ffedd5"],["Pembayaran","💳","Catat, edit & upload pembayaran siswa","#d1fae5"],["BayarMasuk","📥","Bukti bayar dari siswa, QRIS & ubah status","#dcfce7","Pembayaran Masuk"],["LayananMandiri","🙋","Aduan guru, konseling & bullying","#fde68a","Layanan Mandiri"],["Bantuan","🎧","Balas pesan dari siswa","#cffafe"],["Chat","💬","Grup chat guru & siswa","#dbeafe","Grup Chat"]]],
@@ -2404,13 +2405,20 @@ const cardIdent=(x,nama,baris2,baris3,warna2)=>{ // blok teks di bawah foto
 };
 
 // ---- Kartu siswa: DEPAN (kotak foto 3x4 untuk ditempel) ----
-const makeIDFront=async s=>{
+const makeIDFront=async(s,foto)=>{
   const {c,x}=await cardNew("KARTU IDENTITAS SISWA");
-  x.fillStyle="#f8faf8";rrect(x,PXL,PY,PW,PH,10);x.fill();
-  x.setLineDash([14,10]);x.strokeStyle="#7a8f84";x.lineWidth=3;rrect(x,PXL+1.5,PY+1.5,PW-3,PH-3,10);x.stroke();x.setLineDash([]);
-  x.textAlign="center";x.fillStyle="#7a8f84";
-  x.font="800 46px "+FONT;x.fillText("FOTO 3×4",CW/2,PY+PH/2-6);
-  x.font="600 20px "+FONT;x.fillText("Tempel pas foto di sini",CW/2,PY+PH/2+30);
+  let im=null;if(foto){try{im=await loadImg(foto)}catch(e){}}
+  if(im){
+    x.save();rrect(x,PXL,PY,PW,PH,14);x.clip();
+    const r=Math.max(PW/im.width,PH/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,PXL+(PW-w)/2,PY+(PH-h)*.3,w,h);x.restore();
+    x.strokeStyle="#0f5132";x.lineWidth=6;rrect(x,PXL,PY,PW,PH,14);x.stroke();
+  }else{
+    x.fillStyle="#f8faf8";rrect(x,PXL,PY,PW,PH,10);x.fill();
+    x.setLineDash([14,10]);x.strokeStyle="#7a8f84";x.lineWidth=3;rrect(x,PXL+1.5,PY+1.5,PW-3,PH-3,10);x.stroke();x.setLineDash([]);
+    x.textAlign="center";x.fillStyle="#7a8f84";
+    x.font="800 46px "+FONT;x.fillText("FOTO 3×4",CW/2,PY+PH/2-6);
+    x.font="600 20px "+FONT;x.fillText("Belum ada foto",CW/2,PY+PH/2+30);
+  }
   cardIdent(x,String(s.nama||""),"Kelas: "+(s.kelas||"-"),"NISN: "+(s.nisn||"-"));
   x.fillStyle="#64748b";x.font="600 17px "+FONT;x.fillText("Berlaku selama menjadi siswa",CW/2,PY+PH+220);
   cardEnd(x,"Kartu ini milik "+NM.lembaga);
@@ -2429,7 +2437,7 @@ const makeIDBack=async s=>{
   cardEnd(x,"Kartu ini milik "+NM.lembaga);
   return c;
 };
-const makeID=async s=>({depan:await makeIDFront(s),belakang:await makeIDBack(s)});
+const makeID=async(s,foto)=>({depan:await makeIDFront(s,foto),belakang:await makeIDBack(s)});
 
 // ---- Kartu guru / staf: nama + foto profil ----
 const makeGuruCard=async(g,foto)=>{
@@ -2471,14 +2479,16 @@ S.KartuID=async()=>`<div class="card text-center space-y-3"><h2 class="font-extr
  <div id="idWrap" class="hidden"><div class="flex flex-wrap justify-center gap-4">
   <div><div class="text-xs font-bold text-slate-500 mb-1">DEPAN</div><img id="idPrevA" class="rounded-2xl border" style="width:250px;max-width:100%" alt="Kartu ID depan"></div>
   <div><div class="text-xs font-bold text-slate-500 mb-1">BELAKANG (QR)</div><img id="idPrevB" class="rounded-2xl border" style="width:250px;max-width:100%" alt="Kartu ID belakang"></div></div></div>
+ <div class="flex flex-wrap gap-2 justify-center"><button class="btn2" onclick="fsPick(me.nisn)">📷 Upload / ganti foto</button><button class="btn2" onclick="fsReedit(me.nisn)">✂️ Atur foto (geser/zoom)</button></div>
  <div class="flex flex-wrap gap-2 justify-center"><button class="btn" onclick="dlID('pdf')">⬇ Download PDF (siap cetak)</button><button class="btn2" onclick="dlID('png')">⬇ Download PNG</button></div>
  <div class="text-xs text-slate-500 text-left space-y-1"><p>• Ukuran kartu standar (CR80) 54 × 85,6 mm. Cetak PDF dengan skala <b>100% / Actual size</b>, lalu potong sesuai tepi kartu.</p>
- <p>• Tempel <b>pas foto 3×4 cm</b> Anda pada kotak foto di sisi depan.</p>
+ <p>• Foto profil Anda otomatis tampil di sisi depan kartu.</p>
  <p>• QR code di sisi belakang unik untuk Anda dan dipakai untuk absen kegiatan. Jika discan lewat kamera HP, QR menampilkan data diri dan status terverifikasi.</p></div></div>`;
 window.renderID=async()=>{
   try{
     if(typeof qrcode==="undefined")throw 0;
-    idCards=await makeID(me);
+    fsMe=await fsGet(me.nisn);
+    idCards=await makeID(me,fsMe);
     if(!$("idPrevA"))return;
     $("idPrevA").src=idCards.depan.toDataURL("image/png");$("idPrevB").src=idCards.belakang.toDataURL("image/png");
     $("idWrap").classList.remove("hidden");$("idMsg").classList.add("hidden");
@@ -2487,7 +2497,7 @@ window.renderID=async()=>{
 window.dlID=fmt=>{
   if(!idCards)return alert("Kartu belum siap. Tunggu sebentar.");
   const nm=safeNm(me.nama);
-  if(fmt==="pdf")pdfKartu([idCards.depan,idCards.belakang],"ID_Card_"+nm+".pdf",["Cetak dengan skala 100% (Actual size), lalu potong sesuai tepi kartu. Ukuran kartu 54 x 85,6 mm (CR80).","Tempel pas foto 3x4 cm pada kotak foto di kartu bagian depan."]);
+  if(fmt==="pdf")pdfKartu([idCards.depan,idCards.belakang],"ID_Card_"+nm+".pdf",["Cetak dengan skala 100% (Actual size), lalu potong sesuai tepi kartu. Ukuran kartu 54 x 85,6 mm (CR80)."]);
   else dlCanvas(gabungKartu(idCards.depan,idCards.belakang),"ID_Card_"+nm+".png");
 };
 
@@ -2595,9 +2605,9 @@ window.kgEdit=async(src,id,revoke)=>{
 };
 window.kgESave=async()=>{
   if(!KGE)return;
-  const id=isGuruRole()?kgSelfId():KGE.id,b=$("kgEs");b.disabled=true;b.textContent="Menyimpan…";
+  const sis=KGE.sis,id=isGuruRole()?kgSelfId():KGE.id,b=$("kgEs");b.disabled=true;b.textContent="Menyimpan…";
   const out=document.createElement("canvas");out.width=450;out.height=600;kgEDraw(out,450/270);
-  const ok=await kgSaveFoto(id,out.toDataURL("image/jpeg",.85));
+  const d=out.toDataURL("image/jpeg",.85),ok=sis?await fsSave(sis,d):await kgSaveFoto(id,d);
   if(ok)closeModal();else{b.disabled=false;b.textContent="Simpan foto"}
 };
 const kgSaveFoto=async(id,d)=>{
@@ -3682,6 +3692,99 @@ window.pnSimpanJurnal=async id=>{const x=PGN.find(p=>p.id===id);if(!x)return;con
 window.pnHapus=async id=>{if(!confirm("Hapus catatan guru pengganti ini?"))return;try{await deleteDoc(doc(db,"guruPengganti",id))}catch(e){return alert("Gagal menghapus ("+(e.code||e.message)+")")}pnRender()};
 
 
+// ============ FOTO PROFIL SISWA ============
+// Koleksi Firestore "fotoSiswa" (id dokumen = NISN)
+let fsMe=null,FS={kelas:"",map:{},target:""};
+const fsGet=async n=>{try{const d=await getDoc(doc(db,"fotoSiswa",String(n)));return d.exists()?(d.data().foto||""):""}catch(e){console.error(e);return ""}};
+const fsAva=f=>f?`<img src="${f}" style="width:100%;height:100%;object-fit:cover" alt="Foto profil">`:`<span style="font-size:2.4rem;opacity:.75">👤</span>`;
+const fsSide=()=>{const a=document.querySelector("#sb .sb-av");if(a&&fsMe){a.style.overflow="hidden";a.innerHTML=fsAva(fsMe)}};
+const fsFile=()=>{let f=$("fsFile");if(!f){f=document.createElement("input");f.type="file";f.id="fsFile";f.accept="image/*";f.className="hidden";f.onchange=()=>fsUpload(f);document.body.appendChild(f)}return f};
+// Siswa hanya boleh mengubah fotonya sendiri
+const fsTarget=n=>isAdmin?(isGuruRole()?"":String(n)):String(me.nisn);
+const fsEdit=async(src,n,revoke)=>{await kgEdit(src,"",revoke);if($("kgEc"))KGE.sis=n};
+window.fsPick=n=>{FS.target=fsTarget(n);if(!FS.target)return;const f=fsFile();f.value="";f.click()};
+const fsUpload=inp=>{const f=inp.files&&inp.files[0];if(!f)return;if(!/^image\//.test(f.type))return alert("File harus berupa gambar (JPG atau PNG).");fsEdit(URL.createObjectURL(f),FS.target,true)};
+window.fsReedit=n=>{n=fsTarget(n);const src=isAdmin?FS.map[n]:fsMe;if(!src)return alert("Belum ada foto. Upload foto terlebih dahulu.");fsEdit(src,n,false)};
+window.fsMenu=()=>{if(!fsMe)return fsPick(me.nisn);
+  modal(`<h3 class="font-extrabold mb-3">Foto profil</h3><div class="space-y-2"><button class="btn w-full" onclick="closeModal();fsPick(me.nisn)">📷 Ganti foto</button><button class="btn2 w-full" onclick="fsReedit(me.nisn)">✂️ Atur foto (geser/zoom)</button><button class="btn2 w-full" onclick="closeModal()">Batal</button></div>`)};
+const fsSave=async(n,d)=>{
+  try{await setDoc(doc(db,"fotoSiswa",n),{nisn:n,foto:d,waktu:new Date().toISOString(),oleh:me.nama||""})}
+  catch(e){console.error(e);alert("Gagal menyimpan foto ("+(e.code||e.message)+"). Jika 'permission-denied', tambahkan koleksi fotoSiswa di Rules Firestore.");return false}
+  if(isAdmin){FS.map[n]=d;fsList()}
+  else{fsMe=d;fsSide();if($("fsHero"))$("fsHero").innerHTML=fsAva(d);if($("idPrevA"))renderID()}
+  return true;
+};
+const siswaKelas=k=>siswa.filter(x=>x.kelas===k).sort((a,b)=>String(a.nama||"").localeCompare(String(b.nama||""),"id"));
+const pilihKelas=(id,fn,sel)=>`<select id="${id}" class="inp" onchange="${fn}(this.value)"><option value="">Pilih kelas</option>${kelasList().map(k=>`<option${k===sel?" selected":""}>${esc(k)}</option>`).join("")}</select>`;
+// Ambil dokumen hanya untuk siswa di kelas yang dipilih
+const ambilKelas=async(col,list)=>{const m={};await Promise.all(list.map(async x=>{const d=await getDoc(doc(db,col,String(x.nisn)));if(d.exists())m[x.nisn]=d.data()}));return m};
+
+A.FotoSiswa=async()=>{
+  if(isGuruRole())return empty("Halaman ini hanya dapat diakses admin.");
+  FS={kelas:"",map:{},target:""};
+  return `<div class="card space-y-2 mb-4"><h2 class="font-extrabold">📷 Foto profil siswa</h2><p class="text-xs text-slate-500">Pilih kelas, lalu upload foto tiap siswa. Foto otomatis tampil di beranda siswa dan ID card.</p>${pilihKelas("fsK","fsLoad","")}</div><div id="fsList"></div>`;
+};
+window.fsLoad=async k=>{
+  FS.kelas=k;FS.map={};const o=$("fsList");if(!o)return;
+  if(!k){o.innerHTML="";return}
+  o.innerHTML=empty("Memuat…");
+  try{const m=await ambilKelas("fotoSiswa",siswaKelas(k));if(FS.kelas!==k)return;for(const n in m)FS.map[n]=m[n].foto||"";fsList()}
+  catch(e){o.innerHTML=empty("Gagal memuat foto ("+esc(e.code||e.message)+").")}
+};
+const fsList=()=>{
+  const o=$("fsList");if(!o||!FS.kelas)return;
+  const a=siswaKelas(FS.kelas);
+  o.innerHTML=`<p class="text-xs text-slate-500">${a.filter(x=>FS.map[x.nisn]).length} dari ${a.length} siswa sudah punya foto</p>`
+   +list(a,x=>`<div class="card mt-2 flex items-center gap-3"><div style="width:42px;height:56px;border-radius:8px;overflow:hidden;background:#eef3ef;flex-shrink:0">${FS.map[x.nisn]?fsAva(FS.map[x.nisn]):""}</div><div class="flex-1 min-w-0"><b class="block truncate">${esc(x.nama)}</b><span class="text-xs text-slate-500">${esc(x.nisn)}${FS.map[x.nisn]?"":' · <span class="text-rose-600">belum ada foto</span>'}</span></div><button class="btn2" title="Upload foto" onclick="fsPick('${esc(x.nisn)}')">📷</button>${FS.map[x.nisn]?`<button class="btn2" title="Atur foto" onclick="fsReedit('${esc(x.nisn)}')">✂️</button>`:""}</div>`,"Tidak ada siswa di kelas ini.");
+};
+
+// ============ SYARAT MENGIKUTI UJIAN ============
+// Koleksi Firestore "syaratUjian" (id dokumen = NISN): status "ya" / "tidak" + catatan
+let SU={kelas:"",map:{}};
+A.SyaratUjian=async()=>{
+  if(isGuruRole())return empty("Halaman ini hanya dapat diakses admin.");
+  SU={kelas:"",map:{}};
+  return `<div class="card space-y-2 mb-4"><h2 class="font-extrabold">📋 Syarat mengikuti ujian</h2><p class="text-xs text-slate-500">Pilih kelas, tentukan status tiap siswa, lalu tekan Simpan. Status dan catatan tampil saat QR ID card siswa discan.<br><b class="text-rose-600">Catatan bisa dibaca siapa pun yang memindai QR, jadi tulis seperlunya.</b></p>${pilihKelas("suK","suLoad","")}</div><div id="suList"></div>`;
+};
+window.suLoad=async k=>{
+  SU={kelas:k,map:{}};const o=$("suList");if(!o)return;
+  if(!k){o.innerHTML="";return}
+  o.innerHTML=empty("Memuat…");
+  const a=siswaKelas(k);
+  try{const m=await ambilKelas("syaratUjian",a);if(SU.kelas!==k)return;SU.map=m}
+  catch(e){o.innerHTML=empty("Gagal memuat status ("+esc(e.code||e.message)+"). Cek Rules Firestore untuk koleksi syaratUjian.");return}
+  if(!a.length){o.innerHTML=empty("Tidak ada siswa di kelas ini.");return}
+  o.innerHTML=`<button class="btn2 mb-2" onclick="suSemua()">✅ Tandai semua memenuhi syarat</button>`
+   +a.map((x,i)=>{const v=SU.map[x.nisn]||{},st=v.status||"";return `<div class="card mb-2 space-y-2 su-row" data-n="${esc(x.nisn)}"><div><b>${i+1}. ${esc(x.nama)}</b><div class="text-xs text-slate-500">${esc(x.nisn)}</div></div><select class="inp su-st" onchange="suUbah(this)"><option value="">Belum ditetapkan</option><option value="ya"${st==="ya"?" selected":""}>Memenuhi syarat</option><option value="tidak"${st==="tidak"?" selected":""}>Tidak memenuhi syarat</option></select><textarea class="inp su-cat${st==="tidak"?"":" hidden"}" rows="2" placeholder="Catatan: kenapa tidak memenuhi syarat">${esc(v.catatan||"")}</textarea></div>`}).join("")
+   +`<button id="suBtn" class="btn w-full mt-2" onclick="suSimpan()">💾 Simpan status kelas ${esc(k)}</button>`;
+};
+window.suUbah=el=>el.closest(".su-row").querySelector(".su-cat").classList.toggle("hidden",el.value!=="tidak");
+window.suSemua=()=>document.querySelectorAll(".su-st").forEach(el=>{el.value="ya";suUbah(el)});
+window.suSimpan=async()=>{
+  if(isGuruRole())return;
+  const ubah=[];
+  for(const r of document.querySelectorAll(".su-row")){
+    const n=r.dataset.n,status=r.querySelector(".su-st").value,catatan=status==="tidak"?r.querySelector(".su-cat").value.trim():"",lama=SU.map[n]||{};
+    if(status==="tidak"&&!catatan){r.querySelector(".su-cat").focus();return alert("Isi catatan untuk siswa yang tidak memenuhi syarat.")}
+    if(status!==(lama.status||"")||catatan!==(lama.catatan||""))ubah.push({n,status,catatan});
+  }
+  if(!ubah.length)return alert("Tidak ada perubahan.");
+  const btn=$("suBtn");btn.disabled=true;btn.textContent="Menyimpan…";
+  try{
+    let b=writeBatch(db),i=0;const waktu=new Date().toISOString();
+    for(const u of ubah){const ref=doc(db,"syaratUjian",u.n);if(u.status)b.set(ref,{nisn:u.n,status:u.status,catatan:u.catatan,waktu,oleh:me.nama||""});else b.delete(ref);if(++i%400===0){await b.commit();b=writeBatch(db)}}
+    await b.commit();
+  }catch(e){btn.disabled=false;btn.textContent="💾 Simpan status";return alert("Gagal menyimpan ("+(e.code||e.message)+"). Jika 'permission-denied', tambahkan koleksi syaratUjian di Rules Firestore.")}
+  alert(ubah.length+" status siswa tersimpan.");suLoad(SU.kelas);
+};
+const suHtml=v=>{
+  const kotak=(bg,bd,fg,ic,t,isi)=>`<div style="border:2px solid ${bd};background:${bg};border-radius:1rem;padding:1rem;margin-bottom:.75rem"><div style="font-size:2.5rem;line-height:1">${ic}</div><div class="font-extrabold text-lg mt-1" style="color:${fg}">${t}</div>${isi||""}</div>`;
+  if(v===false)return kotak("#f8fafc","#94a3b8","#475569","⚠️","STATUS UJIAN GAGAL DIMUAT",'<p class="text-xs text-slate-500 mt-1">Coba scan ulang.</p>');
+  if(v&&v.status==="ya")return kotak("#f0fdf4","#16a34a","#15803d","✅","MEMENUHI PERSYARATAN MENGIKUTI UJIAN");
+  if(v&&v.status==="tidak")return kotak("#fff1f2","#e11d48","#be123c","❌","TIDAK MEMENUHI PERSYARATAN MENGIKUTI UJIAN",`<div class="text-left text-sm mt-3"><div class="text-xs text-slate-500">Catatan</div><div style="white-space:pre-line">${esc(v.catatan||"-")}</div></div>`);
+  return kotak("#fffbeb","#d97706","#b45309","⏳","STATUS UJIAN BELUM DITETAPKAN");
+};
+
 // ============ HALAMAN VERIFIKASI QR SISWA (publik, dibuka dari scan Google/kamera) ============
 const CEK=new URLSearchParams(location.search).get("cek");
 if(CEK){(async()=>{
@@ -3693,7 +3796,8 @@ if(CEK){(async()=>{
     if((!sd||!sd.exists())&&/^\d{1,9}$/.test(nis))sd=await getDoc(doc(db,"siswa",nis.padStart(10,"0")));
     if(!sd||!sd.exists())throw 0;
     const x=sd.data();
-    $("vrfBox").innerHTML=`<div style="border:2px solid #16a34a;background:#f0fdf4;border-radius:1rem;padding:1.2rem"><div style="font-size:3rem;line-height:1">✅</div><div class="text-2xl font-extrabold text-emerald-700 mt-1">TERVERIFIKASI</div><p class="text-xs text-slate-500 mt-1">Siswa terdaftar resmi di ${esc(NM.lembaga)}</p>
+    let su=null;try{const d=await getDoc(doc(db,"syaratUjian",sd.id));su=d.exists()?d.data():null}catch(e){su=false}
+    $("vrfBox").innerHTML=suHtml(su)+`<div style="border:2px solid #16a34a;background:#f0fdf4;border-radius:1rem;padding:1.2rem"><div style="font-size:3rem;line-height:1">✅</div><div class="text-2xl font-extrabold text-emerald-700 mt-1">TERVERIFIKASI</div><p class="text-xs text-slate-500 mt-1">Siswa terdaftar resmi di ${esc(NM.lembaga)}</p>
     <div class="text-left mt-4 text-sm space-y-2"><div><div class="text-xs text-slate-500">Nama</div><b class="text-base">${esc(x.nama)}</b></div><div><div class="text-xs text-slate-500">Kelas</div><b>${esc(x.kelas)}</b></div><div><div class="text-xs text-slate-500">NISN</div><b class="font-mono">${esc(x.nisn||nis)}</b></div><div><div class="text-xs text-slate-500">Status</div><span class="pill bg-emerald-100 text-emerald-700">Siswa aktif</span></div></div>
     <p class="text-[11px] text-slate-400 mt-4">Diperiksa ${fmtWaktu(new Date().toISOString())}</p></div>`;
   }catch(e){
