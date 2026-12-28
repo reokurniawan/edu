@@ -960,6 +960,16 @@ let GURUV=[];
 window.togSandi=(el,k,id)=>{const x=(k==="siswa"?siswa:GURUV).find(v=>v.id===id);if(!x)return;const on=el.dataset.on==="1";el.dataset.on=on?"0":"1";el.textContent=on?"••••••••":String(k==="siswa"?x.tgl:x.sandi)};
 const TBL=(head,body,note)=>`<p class="text-sm mb-2">${note}</p><div class="card overflow-x-auto p-0"><table class="w-full text-sm whitespace-nowrap"><thead style="background:var(--g);color:#fff"><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 
+// ----- ekspor akun siswa (khusus admin) -----
+window.eksporAkunSiswa=()=>{
+  if(!isAdmin||isGuruRole())return alert("Fitur ekspor akun siswa hanya untuk admin.");
+  const q=key(SQ.q),a=siswa.filter(x=>(!SQ.kelas||x.kelas===SQ.kelas)&&(!q||key(x.nama+x.nisn).includes(q))).sort((x,y)=>cmp(x,y,SQ.by,SQ.dir));
+  if(!a.length)return alert("Tidak ada data siswa untuk diekspor.");
+  const ws=XLSX.utils.aoa_to_sheet([["Nama Siswa","NISN","Sandi"],...a.map(x=>[String(x.nama||""),String(x.nisn||""),String(x.tgl||ddmmyyyy(x.tglLahir)||"")])]);
+  ws["!cols"]=[{wch:36},{wch:16},{wch:14}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Akun Siswa");
+  XLSX.writeFile(wb,"akun-siswa"+(SQ.kelas?"-"+SQ.kelas.replace(/[^\w-]+/g,"_"):"")+".xlsx");
+};
 // ----- tabel siswa -----
 let SQ={kelas:"",q:"",by:"kelas",dir:1};
 const siswaTable=()=>{const q=key(SQ.q),a=siswa.filter(x=>(!SQ.kelas||x.kelas===SQ.kelas)&&(!q||key(x.nama+x.nisn).includes(q))).sort((x,y)=>cmp(x,y,SQ.by,SQ.dir));
@@ -1095,7 +1105,7 @@ Pengumuman:async()=>{const p=(await all("pengumuman")).sort((a,b)=>b.waktu>a.wak
  return `<div class="card space-y-2 mb-4"><h2 class="font-extrabold">Buat pengumuman</h2><input id="pu" class="inp" placeholder="Judul pengumuman"><textarea id="pi" class="inp" rows="4" placeholder="Isi pengumuman"></textarea><p class="text-xs text-slate-500">Pengumuman akan muncul di menu Notifikasi semua siswa.</p><button class="btn" onclick="addInfo()">Kirim pengumuman</button></div>`+dfList("apeng",p,{dateOf:x=>x.waktu,empty:"Belum ada pengumuman.",render:x=>`<div class="card mb-2 flex justify-between gap-2"><div><b>📢 ${esc(x.judul)}</b><p class="text-sm whitespace-pre-line">${esc(x.isi)}</p><div class="text-xs text-slate-500">${fmtWaktu(x.waktu)}${x.oleh?" - "+esc(x.oleh):""}</div></div><button class="btn2 h-fit" onclick="hapus('pengumuman','${x.id}','Pengumuman')">Hapus</button></div>`})},
 Siswa:async()=>{SQ={kelas:"",q:"",by:"kelas",dir:1};
  return `<details class="card mb-4"><summary class="font-extrabold cursor-pointer">Upload data siswa</summary><div class="space-y-2 mt-3"><p class="text-xs text-slate-500">Bisa langsung memakai file dari Dapodik/EMIS dengan kolom: Nama Lengkap, NISN, Tanggal Lahir, Tingkat - Rombel, Status (hanya yang berstatus Aktif yang diunggah). Login siswa: NISN + sandi tanggal lahir (ddmmyyyy, contoh 27122010). <b class="text-rose-600">Perhatian: upload akan MENGGANTI seluruh data siswa. Siswa yang tidak ada di file akan dihapus.</b></p><input id="xf" type="file" accept=".xlsx,.xls,.csv" class="inp"><button class="btn" onclick="importSiswa()">Upload &amp; ganti semua data siswa</button></div></details>
- <button class="btn mb-3" onclick="tambahSiswa()">+ Tambah siswa</button>
+ <button class="btn mb-3" onclick="tambahSiswa()">+ Tambah siswa</button>${isGuruRole()?"":` <button class="btn btn2 mb-3" onclick="eksporAkunSiswa()">⬇ Ekspor akun (Excel)</button>`}
  <div class="grid grid-cols-2 gap-2 mb-3"><input id="sq" class="inp" placeholder="🔍 Cari nama / NISN" oninput="filterSiswa()"><select id="sk" class="inp" onchange="filterSiswa()"><option value="">Semua kelas</option>${kelasList().map(k=>`<option>${esc(k)}</option>`).join("")}</select></div>
  <div id="stbl">${siswaTable()}</div>`},
 Pelanggaran:async()=>{const p=(await all("pelanggaran")).sort((a,b)=>b.waktu>a.waktu?1:-1);PELV=p;EDIT=null;
