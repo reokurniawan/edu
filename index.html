@@ -60,9 +60,6 @@ html{scroll-behavior:smooth}
 .soc .si{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
 .modal{position:fixed;inset:0;background:rgba(10,35,24,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:100}
 .modal.hidden{display:none}
-#login .bantu-fab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:45;width:58px;height:58px;border-radius:50%;background:#2563eb;color:#fff;border:3px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 26px rgba(37,99,235,.42)}
-#login .bantu-fab:hover{background:#1d4ed8}
-#login .bantu-fab:focus-visible{outline:3px solid #93c5fd;outline-offset:3px}
 .modal-box{background:#fff;border-radius:1.25rem;width:100%;max-width:24rem;padding:1.5rem;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.28)}
 .modal-x{position:absolute;right:.8rem;top:.8rem;width:32px;height:32px;border-radius:50%;font-size:1.3rem;line-height:1;color:#64748b}
 .modal-x:hover{background:#f1efe6}
@@ -598,8 +595,6 @@ if(saved)window.setTema(saved,true);
    <button class="btn2 w-full" onclick="closePPDB()">Selesai</button></div>
 </div></div>
 
-<!-- TOMBOL MELAYANG PUSAT BANTUAN (hanya sebelum login) -->
-<button type="button" class="bantu-fab" onclick="bukaBantuan()" aria-label="Pusat Bantuan" title="Pusat Bantuan"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></button>
 
 <!-- POP UP LOGIN -->
 <div id="loginModal" class="modal hidden" onclick="if(event.target===this)closeLogin()">
