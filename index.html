@@ -1698,9 +1698,9 @@ S.Izin=async()=>{
   <div class="grid grid-cols-2 gap-2"><div>${lbl("Dari tanggal",`<input id="izA" type="date" class="inp" value="${today()}">`)}</div><div>${lbl("Sampai tanggal",`<input id="izB" type="date" class="inp" value="${today()}">`)}</div></div>
   ${lbl("Keterangan",`<textarea id="izK" class="inp" rows="3" maxlength="500" placeholder="Tulis alasannya"></textarea>`)}
   <label id="izFl" class="block text-xs text-slate-500 mt-2 mb-1">Foto pendukung (boleh kosong)</label><input id="izF" type="file" accept="image/*" class="inp">
-  <button id="izBtn" class="btn mt-3" onclick="izKirim()">Kirim pengajuan</button></div>
+  <button id="izBtn" class="btn mt-3" onclick="izSiswaKirim()">Kirim pengajuan</button></div>
   <h2 class="font-extrabold mb-2">Riwayat pengajuan</h2>${list(a,x=>izCard(x),"Belum ada pengajuan.")}`};
-window.izKirim=async()=>{
+window.izSiswaKirim=async()=>{
   const jenis=$("izJ").value,tgl=$("izA").value,sampai=$("izB").value,alasan=$("izK").value.trim(),f=$("izF").files[0],B=$("izBtn");
   if(!tgl||!sampai||sampai<tgl)return alert("Periksa tanggalnya.");
   if(!alasan)return alert("Isi keterangan.");
@@ -3976,7 +3976,30 @@ const fsList=()=>{
   const o=$("fsList");if(!o||!FS.kelas)return;
   const a=siswaKelas(FS.kelas);
   o.innerHTML=`<p class="text-xs text-slate-500">${a.filter(x=>FS.map[x.nisn]).length} dari ${a.length} siswa sudah punya foto</p>`
-   +list(a,x=>`<div class="card mt-2 flex items-center gap-3"><div style="width:42px;height:56px;border-radius:8px;overflow:hidden;background:#eef3ef;flex-shrink:0">${FS.map[x.nisn]?fsAva(FS.map[x.nisn]):""}</div><div class="flex-1 min-w-0"><b class="block truncate">${esc(x.nama)}</b><span class="text-xs text-slate-500">${esc(x.nisn)}${FS.map[x.nisn]?"":' · <span class="text-rose-600">belum ada foto</span>'}</span></div><button class="btn2" title="Upload foto" onclick="fsPick('${esc(x.nisn)}')">📷</button>${FS.map[x.nisn]?`<button class="btn2" title="Atur foto" onclick="fsReedit('${esc(x.nisn)}')">✂️</button>`:""}</div>`,"Tidak ada siswa di kelas ini.");
+   +list(a,x=>`<div class="card mt-2 flex items-center gap-3"><div style="width:42px;height:56px;border-radius:8px;overflow:hidden;background:#eef3ef;flex-shrink:0">${FS.map[x.nisn]?fsAva(FS.map[x.nisn]):""}</div><div class="flex-1 min-w-0"><b class="block truncate">${esc(x.nama)}</b><span class="text-xs text-slate-500">${esc(x.nisn)}${FS.map[x.nisn]?"":' · <span class="text-rose-600">belum ada foto</span>'}</span></div><button class="btn2" title="Upload foto" onclick="fsPick('${esc(x.nisn)}')">📷</button>${FS.map[x.nisn]?`<button class="btn2" title="Atur foto" onclick="fsReedit('${esc(x.nisn)}')">✂️</button>`:""}</div><div class="flex gap-2 mt-1"><button class="btn2 flex-1" onclick="fsUnduhKartu('${esc(x.nisn)}',this)">🪪 Download ID card</button><button class="btn2 flex-1" onclick="fsUnduhQR('${esc(x.nisn)}')">🔳 Download QR code</button></div>`,"Tidak ada siswa di kelas ini.");
+};
+
+// ---- Admin: unduh ID card & QR code per siswa ----
+const fsSiswa=n=>siswaKelas(FS.kelas).find(x=>String(x.nisn)===String(n));
+window.fsUnduhKartu=async(n,btn)=>{
+  const s=fsSiswa(n);if(!s||isGuruRole())return;
+  if(typeof qrcode==="undefined"||!window.jspdf)return alert("Library belum termuat. Periksa koneksi lalu muat ulang halaman.");
+  const t=btn.textContent;btn.disabled=true;btn.textContent="Membuat…";
+  try{const k=await makeID(s,FS.map[s.nisn]||"");pdfKartu([k.depan,k.belakang],"ID_Card_"+safeNm(s.nama)+".pdf",["Cetak dengan skala 100% (Actual size). Ukuran kartu 54 x 85,6 mm (CR80)."])}
+  catch(e){console.error(e);alert("Gagal membuat ID card.")}
+  btn.disabled=false;btn.textContent=t;
+};
+window.fsUnduhQR=async n=>{
+  const s=fsSiswa(n);if(!s||isGuruRole())return;
+  try{
+    await fontsReady();
+    const c=document.createElement("canvas");c.width=600;c.height=720;const x=c.getContext("2d");
+    x.fillStyle="#fff";x.fillRect(0,0,600,720);
+    drawQR(x,40,40,520,qrTeks(s));
+    x.textAlign="center";x.fillStyle="#1c2b24";fitFont(x,String(s.nama||""),540,32,18,"800");x.fillText(String(s.nama||""),300,620);
+    x.fillStyle="#64748b";x.font="600 24px "+FONT;x.fillText("Kelas "+(s.kelas||"-")+" · NISN "+s.nisn,300,665);
+    dlCanvas(c,"QR_"+safeNm(s.nama)+".png");
+  }catch(e){console.error(e);alert("Gagal membuat QR code.")}
 };
 
 // ============ SYARAT MENGIKUTI UJIAN ============
