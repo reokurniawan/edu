@@ -1690,7 +1690,7 @@ const IZ_ST={Menunggu:"bg-amber-100 text-amber-700",Disetujui:"bg-emerald-100 te
 const izSort=a=>a.sort((x,y)=>String(y.waktu).localeCompare(String(x.waktu)));
 const izCard=(x,adm)=>`<div class="card mb-2"><div class="flex justify-between gap-2"><div>${adm?`<b class="block">${esc(x.nama)} · ${esc(x.kelas)}</b>`:""}<b>${esc(x.jenis)}</b> <span class="text-sm text-slate-500">${fmtTgl(x.tgl)}${x.sampai&&x.sampai!==x.tgl?" s.d. "+fmtTgl(x.sampai):""}</span></div><span class="pill h-fit ${IZ_ST[x.status]||""}">${esc(x.status)}</span></div>
  <p class="text-sm mt-1">${esc(x.alasan)}</p>${x.catatan?`<p class="text-sm mt-1 text-slate-600"><b>Keterangan admin:</b> ${esc(x.catatan)}</p>`:""}
- <div class="flex flex-wrap gap-2 mt-2">${x.adaFoto?`<button class="btn2" onclick="izFoto('${x.id}')">📷 Lihat foto</button>`:""}${adm?`<button class="btn" onclick="izPutus('${x.id}','Disetujui')">ACC</button><button class="btn2" style="color:#be123c" onclick="izPutus('${x.id}','Ditolak')">Tolak</button>`:""}</div></div>`;
+ <div class="flex flex-wrap gap-2 mt-2">${x.adaFoto?`<button class="btn2" onclick="izFoto('${x.id}')">📷 Lihat foto</button>`:""}${adm?`<button class="btn" onclick="izPutus('${x.id}','Disetujui')">ACC</button><button class="btn2" style="color:#be123c" onclick="izPutus('${x.id}','Ditolak')">Tolak</button><button class="btn2" style="color:#be123c" onclick="izHapus('${x.id}')">🗑️ Hapus</button>`:""}</div></div>`;
 S.Izin=async()=>{
   const a=izSort((await getDocs(query(collection(db,"izinSiswa"),where("nisn","==",me.nisn)))).docs.map(d=>({id:d.id,...d.data()})));
   return `<div class="card mb-4"><h2 class="font-extrabold">Ajukan Izin / Sakit</h2>
@@ -1718,12 +1718,23 @@ let IZA=[];
 const izList=()=>{const s=$("izS")?$("izS").value:"Menunggu";return list(IZA.filter(x=>!s||x.status===s),x=>izCard(x,true),"Tidak ada pengajuan.")};
 window.izFilter=()=>{$("izL").innerHTML=izList()};
 A.IzinSiswa=async()=>{IZA=izSort(await all("izinSiswa"));const n=IZA.filter(x=>x.status==="Menunggu").length;
-  return `<h2 class="font-extrabold mb-2">Izin Siswa (${n} menunggu)</h2><select id="izS" class="inp mb-3" onchange="izFilter()"><option value="Menunggu">Menunggu</option><option value="Disetujui">Disetujui</option><option value="Ditolak">Ditolak</option><option value="">Semua</option></select><div id="izL">${list(IZA.filter(x=>x.status==="Menunggu"),x=>izCard(x,true),"Tidak ada pengajuan.")}</div>`};
+  return `<h2 id="izH" class="font-extrabold mb-2">Izin Siswa (${n} menunggu)</h2><select id="izS" class="inp mb-3" onchange="izFilter()"><option value="Menunggu">Menunggu</option><option value="Disetujui">Disetujui</option><option value="Ditolak">Ditolak</option><option value="">Semua</option></select><div id="izL">${list(IZA.filter(x=>x.status==="Menunggu"),x=>izCard(x,true),"Tidak ada pengajuan.")}</div>`};
 window.izPutus=async(id,status)=>{
   if(isGuruRole())return;
   const catatan=prompt(status+": tulis keterangan untuk siswa (boleh kosong)",IZA.find(x=>x.id===id)?.catatan||"");
   if(catatan===null)return;
   try{await updateDoc(doc(db,"izinSiswa",id),{status,catatan:catatan.trim(),diputusOleh:me.nama,diputusPada:new Date().toISOString()});go("IzinSiswa")}catch(e){alert("Gagal menyimpan: "+(e.message||e.code))}
+};
+window.izHapus=async id=>{
+  if(!isAdmin||isGuruRole())return;
+  const x=IZA.find(v=>v.id===id);if(!x)return;
+  if(!confirm("Hapus pengajuan "+x.jenis+" milik "+x.nama+" ("+x.kelas+")? Data dan foto bukti dihapus permanen."))return;
+  try{
+    const b=writeBatch(db);b.delete(doc(db,"izinSiswa",id));b.delete(doc(db,"izinFoto",id));await b.commit();
+    IZA=IZA.filter(v=>v.id!==id);
+    if($("izH"))$("izH").textContent=`Izin Siswa (${IZA.filter(v=>v.status==="Menunggu").length} menunggu)`;
+    if($("izL"))izFilter();
+  }catch(e){alert("Gagal menghapus: "+(e.message||e.code))}
 };
 // ============ CATATAN KEUANGAN (bendahara & developer) ============
 let KAS=[];
