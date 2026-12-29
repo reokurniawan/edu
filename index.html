@@ -844,7 +844,7 @@ const fileB64=f=>new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.r
 const S={
 Beranda:async()=>{
   const [pel,pr,ab]=await Promise.all([all("pelanggaran"),all("prestasi"),getDocs(query(collection(db,"absensi"),where("nisn","==",me.nisn))).then(r=>r.docs.map(d=>d.data()))]);
-  await kalLoad();setTimeout(()=>{sjStart(ab);kalStart()},0);
+  await kalLoad();HI.jd=await getJD();setTimeout(()=>{sjStart(ab);kalStart()},0);
   const mine=a=>a.filter(x=>x.nisn===me.nisn);
   const cnt=v=>mine(ab).filter(x=>x.status===v).length;
   if(fsMe===null)fsMe=await fsGet(me.nisn);
@@ -854,6 +854,7 @@ Beranda:async()=>{
   <section class="grid ${bolehKeu()?"grid-cols-3":"grid-cols-2"} gap-3 mt-4">${[["Jadwal","📅"],["Nilai","📝"],["Pembayaran","💳"]].filter(x=>bolehKeu()||!KEU_PAGES.has(x[0])).map(([t,i])=>`<button class="tile" onclick="go('${t}')"><span class="text-3xl">${i}</span><span class="text-sm font-bold">${t}</span></button>`).join("")}</section>
   ${bolehKeu()?`<section class="mt-3"><button class="card w-full flex items-center gap-3 text-left" style="border-color:var(--g)" onclick="go('Bayar')"><span class="text-3xl">💸</span><span><b class="block">Bayar</b><span class="text-xs text-slate-500">Bayar lewat QRIS dan kirim bukti transfer</span></span></button></section>`:""}
   ${kalWrap()}
+  <div id="hiBox">${hiHtml([],ab)}</div>
   <section class="mt-4"><h2 class="font-extrabold text-sm mb-2">Kehadiran saya</h2><div class="grid grid-cols-4 gap-2">${[["H","Hadir","#16a34a"],["S","Sakit","#2563eb"],["I","Izin","#d97706"],["A","Alpha","#e11d48"]].map(([v,l,c])=>`<${v==="A"?'button type="button" onclick="alphaInfo()"':"div"} class="card text-center"><div class="text-2xl font-extrabold" style="color:${c}"${v==="A"?' id="cntA"':""}>${cnt(v)}</div><div class="text-xs text-slate-500">${l}${v==="A"?" ›":""}</div></${v==="A"?"button":"div"}>`).join("")}</div></section>
   <section class="grid grid-cols-2 gap-3 mt-4">
    <button class="card text-center" onclick="go('Pelanggaran')"><div class="text-3xl font-extrabold text-amber-600">${mine(pel).length}</div><div class="text-xs text-slate-500">Pelanggaran</div><div class="text-[10px] text-slate-400 mt-1">Lihat semua ›</div></button>
@@ -1651,10 +1652,29 @@ const alphaHitung=(jur,harian)=>{
   ALPHA=alpha;
   if($("cntA"))$("cntA").textContent=alpha.length;
 };
+// ---------- jadwal hari ini (beranda siswa, tanpa info guru) ----------
+const HI={jd:null};
+const hiHtml=(jur,harian)=>{const jd=HI.jd;if(!jd)return "";
+  const hari=HARI_ID[new Date().getDay()],h=jd.hari.find(x=>x.nama===hari),kl=jd.kelas.find(x=>kelasNorm(x.id)===kelasNorm(me.kelas)),tgl=today();
+  const jurHari=jur.filter(j=>j.absen&&j.tgl===tgl).sort((a,b)=>String(b.dibuat||"").localeCompare(String(a.dibuat||"")));
+  const manual=harian.find(x=>x.tgl===tgl&&!x.dariJurnal);
+  const ST={H:["Hadir","#16a34a"],S:["Sakit","#2563eb"],I:["Izin","#d97706"],A:["Alpha","#e11d48"]};
+  const rapi=t=>String(t||"").replace(/\s/g,"");
+  const rows=(h&&kl?h.slots:[]).map(s=>{
+    if(s.ist)return `<div class="flex justify-between gap-3 py-3 px-1 border-t text-sm font-semibold" style="background:#eff6ff"><span>${esc(s.jam)}</span><span>☕ Istirahat</span></div>`;
+    const c=s.c[kl.id];if(!c)return "";
+    const j=jurHari.find(x=>rapi(x.jam)===rapi(s.jam))||jurHari.find(x=>!x.jam&&normMapel(x.mapel)===normMapel(c.m));
+    const v=j?((j.absenTidakHadir||{})[me.nisn]||"H"):(manual&&manual.status);
+    const [lbl,warna]=ST[v]||["Belum diabsen","#64748b"];
+    return `<div class="flex items-center gap-3 py-3 border-t"><span class="text-xs text-slate-500 whitespace-nowrap">${esc(s.jam)}</span><b class="text-sm" style="flex:1;min-width:0">${esc(c.m)}</b><span class="text-xs font-bold text-right" style="color:${warna}">${lbl}</span></div>`}).join("");
+  const kosong=kl?"Tidak ada pelajaran hari ini.":"Kelas Anda belum ada di jadwal.";
+  return `<section class="card mt-4"><div class="flex items-center justify-between gap-3 mb-2"><h2 class="font-extrabold text-sm">Jadwal hari ini (${hari})</h2><button type="button" class="btn2" style="white-space:nowrap" onclick="go('Jadwal')">Lihat semua</button></div>${rows||`<p class="text-sm text-slate-500">${kosong}</p>`}</section>`};
+const hiDraw=(jur,harian)=>{const b=$("hiBox");if(b)b.innerHTML=hiHtml(jur,harian)};
+
 window.sjStop=()=>{(window.__sj||[]).forEach(f=>{try{f()}catch(e){}});window.__sj=[]};
 window.sjStart=(harian=[])=>{
   sjStop();
-  window.__sj=[onSnapshot(query(collection(db,"jurnal"),where("absenKelas","==",me.kelas||"")),s=>alphaHitung(s.docs.map(d=>d.data()),harian),e=>{console.error("Riwayat absensi:",e);alphaHitung([],harian)})];
+  window.__sj=[onSnapshot(query(collection(db,"jurnal"),where("absenKelas","==",me.kelas||"")),s=>{const j=s.docs.map(d=>d.data());alphaHitung(j,harian);hiDraw(j,harian)},e=>{console.error("Riwayat absensi:",e);alphaHitung([],harian)})];
 };
 
 // ============ SIDEBAR MENU (guru, siswa, developer) ============
