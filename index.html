@@ -878,6 +878,7 @@ Pembayaran:async()=>{
   const pribadi=d&&d.baris?.length;
   if(!u&&!pribadi&&!cat.length)return `<div class="card mb-4"><h2 class="font-extrabold">💳 Informasi Pembayaran</h2><button class="btn mt-3" onclick="go('Bayar')">💸 Bayar sekarang</button></div>`+empty("Informasi pembayaran belum tersedia. Hubungi bagian administrasi jika ada pertanyaan.");
   return `<div class="card mb-3"><h2 class="font-extrabold">💳 Informasi Pembayaran</h2><p class="text-xs text-slate-500 mt-1">${esc(me.nama)} · ${esc(me.kelas)}</p><button class="btn mt-3" onclick="go('Bayar')">💸 Bayar sekarang</button></div>`
+  +tkSiswa(cat)
   +catHtml(cat)
   +(u?umumHtml(u):"")
   +(pribadi?`<h3 class="font-extrabold text-sm mt-4 mb-2">Tagihan & pembayaran Anda${d.updated?` <span class="text-xs font-normal text-slate-500">· diperbarui ${fmtWaktu(d.updated)}</span>`:""}</h3>
@@ -899,6 +900,9 @@ Bantuan:async()=>{
   return `<div class="card space-y-2 mb-4"><h2 class="font-extrabold">Butuh bantuan?</h2><textarea id="bp" class="inp" rows="3" placeholder="Tulis pesan Anda"></textarea><button class="btn" onclick="kirimBantuan()">Kirim</button></div>`+dfList("sbant",b,{dateOf:x=>x.waktu,always:x=>!x.balasan,empty:"Belum ada pesan.",render:x=>`<div class="card mb-2"><p>${esc(x.pesan)}</p>${x.balasan?`<p class="text-sm mt-2 p-2 rounded-lg" style="background:#e8f3ec"><b>Admin:</b> ${esc(x.balasan)}</p>`:'<p class="text-xs text-slate-400 mt-1">Menunggu balasan</p>'}</div>`});
 }};
 
+const tkSiswa=c=>{const a=c.filter(x=>x.tunggakan);if(!a.length)return"";
+  const K=a.reduce((n,x)=>n+pyKurang(x),0);
+  return `<div class="card mb-3" style="border-left:4px solid ${K?"#e11d48":"#16a34a"}"><div class="flex justify-between gap-2"><b class="text-sm">🧾 Tunggakan sebelumnya</b><b class="text-sm ${K?"text-rose-600":"text-emerald-700"}">${K?rp(K):"Lunas"}</b></div>${a.map(x=>{const [t,cl]=pyStat(x);return `<div class="border-t mt-2 pt-2"><div class="flex justify-between gap-2"><span class="text-sm font-semibold">${esc(x.jenis)}</span><span class="pill ${cl}">${t}</span></div><div class="text-xs text-slate-500">Nominal ${rp(x.tagihan)} · Dibayar ${rp(x.dibayar)} · Sisa ${rp(pyKurang(x))}</div>${x.ket?`<div class="text-xs text-slate-500">${esc(x.ket)}</div>`:""}</div>`}).join("")}</div>`};
 const catHtml=c=>{if(!c.length)return"";
   const T=c.reduce((n,x)=>n+(+x.tagihan||0),0),B=c.reduce((n,x)=>n+(+x.dibayar||0),0),K=c.reduce((n,x)=>n+pyKurang(x),0),kur=c.filter(x=>pyKurang(x)>0),lun=c.filter(x=>pyStat(x)[0]==="Lunas");
   return `<div class="grid grid-cols-3 gap-2 mb-3"><div class="card text-center"><div class="text-[11px] text-slate-500">Total tagihan</div><b class="text-sm">${rp(T)}</b></div><div class="card text-center"><div class="text-[11px] text-slate-500">Sudah dibayar</div><b class="text-sm text-emerald-700">${rp(B)}</b></div><div class="card text-center"><div class="text-[11px] text-slate-500">Kekurangan</div><b class="text-sm ${K?"text-rose-600":"text-emerald-700"}">${rp(K)}</b></div></div>`
@@ -1122,8 +1126,8 @@ Prestasi:async()=>{const p=await all("prestasi");PRV=p;EDIT=null;
 Absensi:async()=>{const k=[...new Set(siswa.map(x=>x.kelas))].sort();
  return `<div class="card space-y-2 mb-4"><h2 class="font-extrabold">Absensi siswa</h2><div class="grid grid-cols-2 gap-2"><select id="ak" class="inp" onchange="loadAbsen()"><option value="">Pilih kelas</option>${k.map(x=>`<option>${esc(x)}</option>`).join("")}</select><input id="at" type="date" class="inp" value="${today()}" onchange="loadAbsen()"></div><p class="text-xs text-slate-500">Pilih kelas dan tanggal. Semua siswa otomatis Hadir, ubah hanya yang Sakit, Izin, atau Alpha, lalu simpan.<br><b>Guru yang mengajar:</b> absensi cukup diisi sekalian di menu <b>Jurnal Guru</b>. Halaman ini untuk koreksi atau absensi di luar jam mengajar.</p></div><div id="ab"></div>`},
 Pembayaran:async()=>{let info={},um=null;try{const [g,h]=await Promise.all([getDoc(doc(db,"pengaturan","pembayaranInfo")),getDoc(doc(db,"pengaturan","pembayaranUmum"))]);if(g.exists())info=g.data();if(h.exists())um=h.data()}catch(e){}
- PBV=(await all("pembayaranData")).map(d=>{const sx=sw(d.nisn);return{...d,nama:sx.nama||d.nama||"-",kelas:sx.kelas||d.kelas||"-"}}).sort((x,y)=>String(x.kelas).localeCompare(String(y.kelas),"id",{numeric:true})||String(x.nama).localeCompare(String(y.nama),"id"));PBK=info.kolom||[];PYE=null;PYR=await all("pembayaranCatatan");
- return pyBox()+`<div class="card space-y-2 mb-4"><h2 class="font-extrabold">Upload file pembayaran (Excel)</h2>
+ PBV=(await all("pembayaranData")).map(d=>{const sx=sw(d.nisn);return{...d,nama:sx.nama||d.nama||"-",kelas:sx.kelas||d.kelas||"-"}}).sort((x,y)=>String(x.kelas).localeCompare(String(y.kelas),"id",{numeric:true})||String(x.nama).localeCompare(String(y.nama),"id"));PBK=info.kolom||[];PYE=null;TKE=null;PYR=await all("pembayaranCatatan");
+ return tkBox()+pyBox()+`<div class="card space-y-2 mb-4"><h2 class="font-extrabold">Upload file pembayaran (Excel)</h2>
  <p class="text-xs text-slate-500">Cukup upload file Excel/CSV, tanpa template. <b>Jika file tidak punya kolom NISN</b> (mis. Rincian Biaya per kelas), seluruh isi file ditampilkan apa adanya ke <b>semua akun siswa</b>. <b>Jika ada kolom NISN</b>, tiap siswa hanya melihat barisnya sendiri. Upload baru menggantikan data jenis yang sama sebelumnya.</p>
  <input id="bf" type="file" accept=".xlsx,.xls,.csv" class="inp"><div class="flex flex-wrap gap-2"><button class="btn" onclick="importBayar()">Upload file pembayaran</button>${um?`<button class="btn2" onclick="hapusUmum()">Hapus tampilan umum</button>`:""}${PBV.length?`<button class="btn2" onclick="hapusBayar()">Hapus data per siswa</button>`:""}</div>
  ${info.waktu?`<p class="text-xs text-slate-500">Data per siswa terakhir: ${fmtWaktu(info.waktu)} · ${esc(info.file||"")} · ${info.siswa||0} siswa, ${info.baris||0} baris</p>`:""}</div>
@@ -1158,6 +1162,31 @@ let PYR=[],PYE=null;
 const rp=n=>"Rp "+(Number(n)||0).toLocaleString("id-ID");
 const pyKurang=x=>Math.max(0,(+x.tagihan||0)-(+x.dibayar||0));
 const pyStat=x=>{const t=+x.tagihan||0,b=+x.dibayar||0;if(b<=0)return["Belum bayar","bg-rose-100 text-rose-700"];if(b>=t)return["Lunas","bg-emerald-100 text-emerald-700"];return["Kurang","bg-amber-100 text-amber-700"]};
+let TKE=null;
+const tkBox=()=>!bolehKeu()?"":`<div class="card space-y-2 mb-4" style="border-left:4px solid #e11d48"><div class="flex justify-between gap-2"><h2 id="tkT" class="font-extrabold">🧾 Input tunggakan sebelumnya</h2><button id="tkCb" class="btn2 hidden" onclick="go('Pembayaran')">Batal edit</button></div>
+  <p class="text-xs text-slate-500">Tunggakan hanya dirilis ke akun siswa/i yang dipilih.</p>
+  ${lbl("Rilis ke siswa/i",sel("tk"))}
+  ${lbl("Tunggakan",`<input id="tkJ" class="inp" placeholder="mis. SPP tahun ajaran 2025/2026">`)}
+  ${lbl("Nominal (Rp)",`<input id="tkN" type="number" min="1" inputmode="numeric" class="inp" placeholder="0">`)}
+  ${lbl("Keterangan",`<input id="tkK" class="inp" placeholder="mis. belum lunas 3 bulan">`)}
+  <button id="tkBtn" class="btn w-full" onclick="tkSimpan()">Rilis tunggakan</button></div>
+  <h3 class="font-extrabold text-sm mb-2">Daftar tunggakan sebelumnya</h3><div class="mb-4">${tkList()}</div>`;
+const tkList=()=>{const a=PYR.filter(x=>x.tunggakan).sort((x,y)=>String(x.nama).localeCompare(String(y.nama),"id"));
+  if(!a.length)return empty("Belum ada tunggakan yang dirilis.");
+  return `<p class="text-xs text-slate-500 mb-2">${a.length} tunggakan · Sisa ${rp(a.reduce((n,x)=>n+pyKurang(x),0))}</p>`+a.map(x=>{const [t,c]=pyStat(x);return `<div class="card mb-2"><div class="flex justify-between gap-2"><b class="text-sm">${esc(x.nama)} · ${esc(x.kelas)}</b><span class="pill ${c}">${t}</span></div><div class="text-sm mt-1">${esc(x.jenis)}</div><div class="text-xs text-slate-500">Nominal ${rp(x.tagihan)} · Dibayar ${rp(x.dibayar)} · Sisa ${rp(pyKurang(x))}${x.ket?" · "+esc(x.ket):""}</div><div class="flex gap-1 mt-2">${t!=="Lunas"?`<button class="btn2" onclick="pyLunas('${x.id}')">Lunasi</button>`:""}<button class="btn2" onclick="tkEdit('${x.id}')">Edit</button><button class="btn2" style="color:#be123c" onclick="pyHapus('${x.id}')">Hapus</button></div></div>`}).join("")};
+window.tkSimpan=async()=>{if(!bolehKeu())return;const s=sw($("tk").value);if(!s.nisn)return alert("Pilih siswa/i dulu.");
+  const jenis=$("tkJ").value.trim(),n=Math.round(+$("tkN").value),old=TKE&&PYR.find(v=>v.id===TKE);
+  if(!jenis)return alert("Isi nama tunggakan.");
+  if(!(n>0))return alert("Isi nominal tunggakan.");
+  if(!TKE&&!confirm("Rilis tunggakan \""+jenis+"\" sebesar "+rp(n)+" ke "+s.nama+" ("+s.kelas+")?"))return;
+  const d={nisn:s.nisn,nama:s.nama,kelas:s.kelas,jenis,tagihan:n,ket:$("tkK").value.trim(),tunggakan:true,updated:new Date().toISOString()};
+  $("tkBtn").disabled=true;
+  try{if(old)await updateDoc(doc(db,"pembayaranCatatan",TKE),d);else await addDoc(collection(db,"pembayaranCatatan"),{...d,dibayar:0,tgl:""})}catch(e){$("tkBtn").disabled=false;return alert("Gagal menyimpan ("+(e.code||e.message)+")")}
+  go("Pembayaran")};
+window.tkEdit=id=>{const x=PYR.find(v=>v.id===id);if(!x)return;
+  $("tkq").value="";cariSiswa("tk");$("tk").value=x.nisn;if($("tk").value!==x.nisn)return alert("Siswa ini sudah tidak ada di data siswa.");
+  $("tkJ").value=x.jenis||"";$("tkN").value=x.tagihan||"";$("tkK").value=x.ket||"";
+  TKE=id;$("tkT").textContent="✏️ Edit tunggakan";$("tkBtn").textContent="Simpan perubahan";$("tkCb").classList.remove("hidden");$("tkT").scrollIntoView({behavior:"smooth",block:"center"})};
 const pyBox=()=>{const kl=[...new Set(siswa.map(x=>x.kelas))].sort();
   return `<div class="card space-y-2 mb-4"><div class="flex justify-between gap-2"><h2 id="pyT" class="font-extrabold">💳 Catat pembayaran siswa</h2><button id="pyCb" class="btn2 hidden" onclick="pyBatal()">Batal edit</button></div>
   <p class="text-xs text-slate-500">Pilih siswa, isi jenis tagihan, nominal tagihan, dan jumlah yang sudah dibayar. Kekurangan dihitung otomatis dan tampil di akun siswa.</p>
@@ -1172,7 +1201,7 @@ const pyBox=()=>{const kl=[...new Set(siswa.map(x=>x.kelas))].sort();
   <div class="grid grid-cols-2 gap-2"><select id="pyKl" class="inp" onchange="pyRender()"><option value="">Semua kelas</option>${kl.map(k=>`<option>${esc(k)}</option>`).join("")}</select><select id="pySt" class="inp" onchange="pyRender()"><option value="">Semua status</option><option>Lunas</option><option>Kurang</option><option>Belum bayar</option></select></div></div>
   <div id="pyOut" class="mb-4">${pyList()}</div>`};
 const pyList=()=>{const kl=$("pyKl")?$("pyKl").value:"",st=$("pySt")?$("pySt").value:"",q=key($("pyQ")?$("pyQ").value:"");
-  const a=PYR.filter(x=>(!kl||x.kelas===kl)&&(!st||pyStat(x)[0]===st)&&(!q||key(x.nama+x.nisn+x.jenis).includes(q))).sort((x,y)=>String(x.kelas).localeCompare(String(y.kelas),"id",{numeric:true})||String(x.nama).localeCompare(String(y.nama),"id")||String(x.jenis).localeCompare(String(y.jenis),"id"));
+  const a=PYR.filter(x=>!(x.tunggakan&&bolehKeu())&&(!kl||x.kelas===kl)&&(!st||pyStat(x)[0]===st)&&(!q||key(x.nama+x.nisn+x.jenis).includes(q))).sort((x,y)=>String(x.kelas).localeCompare(String(y.kelas),"id",{numeric:true})||String(x.nama).localeCompare(String(y.nama),"id")||String(x.jenis).localeCompare(String(y.jenis),"id"));
   if(!a.length)return empty(PYR.length?"Tidak ditemukan.":"Belum ada catatan pembayaran siswa.");
   const T=a.reduce((n,x)=>n+(+x.tagihan||0),0),B=a.reduce((n,x)=>n+(+x.dibayar||0),0),K=a.reduce((n,x)=>n+pyKurang(x),0),ns=new Set(a.map(x=>x.nisn)).size;
   return `<p class="text-xs text-slate-500 mb-2">${ns} siswa · ${a.length} catatan · Tagihan ${rp(T)} · Dibayar ${rp(B)} · <b class="${K?"text-rose-600":"text-emerald-700"}">Kurang ${rp(K)}</b></p>
@@ -2901,7 +2930,7 @@ S.Bayar=async()=>{
    <p class="text-xs text-slate-500">Buka aplikasi e-wallet atau m-banking, scan QRIS di atas, lalu bayar sesuai nominal. Simpan bukti transfernya.</p>`
    :`<p class="text-sm text-slate-500">QRIS belum diunggah oleh admin. Silakan hubungi bagian administrasi.</p>`}</div>
   <div class="card mb-4 space-y-2"><h3 class="font-extrabold text-sm">2. Isi form pembayaran</h3>
-   ${lbl("Pembayaran",`<select id="byJ" class="inp" onchange="byPilih()"><option value="">Pilih pembayaran…</option>${BYC.map(x=>`<option value="${esc(x.id)}">${esc(x.jenis)} (kurang ${rp(pyKurang(x))})</option>`).join("")}<option value="__lain">Lainnya (ketik sendiri)</option></select><input id="byJL" class="inp mt-2 hidden" placeholder="mis. SPP Januari">`)}
+   ${lbl("Pembayaran",`<select id="byJ" class="inp" onchange="byPilih()"><option value="">Pilih pembayaran…</option>${BYC.map(x=>`<option value="${esc(x.id)}">${x.tunggakan?"Tunggakan: ":""}${esc(x.jenis)} (kurang ${rp(pyKurang(x))})</option>`).join("")}<option value="__lain">Lainnya (ketik sendiri)</option></select><input id="byJL" class="inp mt-2 hidden" placeholder="mis. SPP Januari">`)}
    ${lbl("Nominal (Rp)",`<input id="byN" type="number" min="1" inputmode="numeric" class="inp" placeholder="0">`)}
    ${lbl("Upload bukti transfer",`<input id="byF" type="file" accept="image/*" class="inp" onchange="byPrev(this)"><img id="byPv" class="hidden mt-2 rounded-xl border" style="max-height:220px" alt="Pratinjau bukti">`)}
    <button id="byBtn" class="btn w-full" onclick="byKirim()">Kirim pembayaran</button>
