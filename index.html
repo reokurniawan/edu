@@ -679,7 +679,7 @@ const KEU_PAGES=new Set(["Pembayaran","Bayar","BayarMasuk","GajiGuru","SlipGaji"
 const bolehKeu=()=>!!(me&&(me.dev||me.keu));
 // Siswa boleh membuka pembayaran miliknya sendiri; halaman keuangan admin/guru tetap dibatasi.
 const KEU_SISWA=new Set(["Pembayaran","Bayar"]);
-const bolehHal=n=>!KEU_PAGES.has(n)||bolehKeu()||(!isAdmin&&KEU_SISWA.has(n));
+const bolehHal=n=>n==="Kas"?bolehKas():n==="IzinSiswa"?isAdmin&&!isGuruRole():!KEU_PAGES.has(n)||bolehKeu()||(!isAdmin&&KEU_SISWA.has(n));
 const DEF_JADWAL={"v":2,"kelas":[{"id":"10-A","label":"X-A (PUTRA)","tingkat":10},{"id":"10-B","label":"X-B (PUTRI)","tingkat":10},{"id":"11-A","label":"XI-A (PUTRA)","tingkat":11},{"id":"11-B","label":"XI-B (PUTRI)","tingkat":11},{"id":"12-A","label":"XII-A (PUTRA)","tingkat":12},{"id":"12-B","label":"XII-B (PUTRI)","tingkat":12}],"wali":{"10":"LUTFI TOHA S.Pd","11":"ALI SADIK S.T","12":"MAILATURRAHMAH S.Pd"},"kode":{"K":"","C":"","Q":"","N":"","U":"","A":"","J":"","G":"","R":"","B":"","D":"","E":"","O":"","M":"","V":"","L":"","P":"","S":"","I":"","W":"","F":""},"hari":[{"nama":"SENIN","slots":[{"jam":"07.00 - 08.15","ist":false,"c":{"10-A":{"m":"IPA FISIKA","k":"K"},"10-B":{"m":"ALQURAN HADIST","k":"C"},"11-A":{"m":"BAHASA ARAB","k":"Q"},"11-B":{"m":"IPA BIOLOGI","k":"N"},"12-A":{"m":"AKIDAH AKHLAK","k":"U"},"12-B":{"m":"TIK","k":"A"}}},{"jam":"08.15 - 09.20","ist":false,"c":{"10-A":{"m":"BAHASA ARAB","k":"Q"},"10-B":{"m":"TIK","k":"A"},"11-A":{"m":"MATEMATIKA","k":"J"},"11-B":{"m":"MULOK HP","k":"G"},"12-A":{"m":"BAHASA INDONESIA","k":"R"},"12-B":{"m":"BAHASA INDONESIA","k":"R"}}},{"jam":"09.20 - 09.55","ist":true,"c":{}},{"jam":"09.55 - 11.05","ist":false,"c":{"10-A":{"m":"AKIDAH AKHLAK","k":"U"},"10-B":{"m":"MULOK HP","k":"G"},"11-A":{"m":"IPA BIOLOGI","k":"N"},"11-B":{"m":"MATEMATIKA","k":"J"},"12-A":{"m":"BAHASA INDONESIA","k":"R"},"12-B":{"m":"BAHASA INDONESIA","k":"R"}}},{"jam":"11.05 - 12.15","ist":false,"c":{"10-A":{"m":"MATEMATIKA","k":"J"},"10-B":{"m":"BAHASA ARAB","k":"Q"},"11-A":{"m":"AKIDAH AKHLAK","k":"U"},"11-B":{"m":"BAHASA INDONESIA","k":"R"},"12-A":{"m":"ALQURAN HADIST","k":"C"},"12-B":{"m":"MULOK HP","k":"G"}}}]},{"nama":"SELASA","slots":[{"jam":"07.00 - 08.15","ist":false,"c":{"10-A":{"m":"IPA BIOLOGI","k":"B"},"10-B":{"m":"UBUDIYAH","k":"Q"},"11-A":{"m":"BAHASA INGGRIS","k":"D"},"11-B":{"m":"IPA FISIKA","k":"E"},"12-A":{"m":"MULOK HP","k":"G"},"12-B":{"m":"PENJASKES","k":"O"}}},{"jam":"08.15 - 09.20","ist":false,"c":{"10-A":{"m":"PENJASKES","k":"O"},"10-B":{"m":"SKI","k":"M"},"11-A":{"m":"MULOK HP","k":"G"},"11-B":{"m":"BAHASA INGGRIS","k":"D"},"12-A":{"m":"MATEMATIKA","k":"J"},"12-B":{"m":"MATEMATIKA","k":"J"}}},{"jam":"09.20 - 09.55","ist":true,"c":{}},{"jam":"09.55 - 11.05","ist":false,"c":{"10-A":{"m":"MULOK HP","k":"G"},"10-B":{"m":"TIK","k":"A"},"11-A":{"m":"IPA FISIKA","k":"E"},"11-B":{"m":"IPA BIOLOGI","k":"N"},"12-A":{"m":"MATEMATIKA","k":"J"},"12-B":{"m":"MATEMATIKA","k":"J"}}},{"jam":"11.05 - 12.15","ist":false,"c":{"10-A":{"m":"MULOK HP","k":"G"},"10-B":{"m":"BAHASA INGGRIS","k":"D"},"11-A":{"m":"IPA BIOLOGI","k":"N"},"11-B":{"m":"DESAIN GRAFIS","k":"B"},"12-A":{"m":"BAHASA ARAB","k":"Q"},"12-B":{"m":"TIK","k":"A"}}}]},{"nama":"RABU","slots":[{"jam":"07.00 - 08.15","ist":false,"c":{"10-A":{"m":"UBUDIYAH","k":"Q"},"10-B":{"m":"IPA BIOLOGI","k":"B"},"11-A":{"m":"IPA FISIKA","k":"E"},"11-B":{"m":"MATEMATIKA","k":"J"},"12-A":{"m":"UBUDIYAH","k":"M"},"12-B":{"m":"FIQIH","k":"V"}}},{"jam":"08.15 - 09.20","ist":false,"c":{"10-A":{"m":"SKI","k":"M"},"10-B":{"m":"SENI BUDAYA","k":"L"},"11-A":{"m":"BAHASA INGGRIS","k":"D"},"11-B":{"m":"BAHASA ARAB","k":"Q"},"12-A":{"m":"MATEMATIKA","k":"J"},"12-B":{"m":"MATEMATIKA","k":"J"}}},{"jam":"09.20 - 09.55","ist":true,"c":{}},{"jam":"09.55 - 11.05","ist":false,"c":{"10-A":{"m":"IPA BIOLOGI","k":"B"},"10-B":{"m":"FIQIH","k":"V"},"11-A":{"m":"MATEMATIKA","k":"J"},"11-B":{"m":"IPA FISIKA","k":"E"},"12-A":{"m":"BAHASA INGGRIS","k":"D"},"12-B":{"m":"BAHASA INGGRIS","k":"D"}}},{"jam":"11.05 - 12.15","ist":false,"c":{"10-A":{"m":"SENI BUDAYA","k":"L"},"10-B":{"m":"BAHASA ARAB","k":"Q"},"11-A":{"m":"ALQURAN HADIST","k":"C"},"11-B":{"m":"FIQIH","k":"V"},"12-A":{"m":"TIK","k":"A"},"12-B":{"m":"SKI","k":"M"}}}]},{"nama":"KAMIS","slots":[{"jam":"07.00 - 08.15","ist":false,"c":{"10-A":{"m":"FIQIH","k":"P"},"10-B":{"m":"PENJASKES","k":"O"},"11-A":{"m":"PENJASKES","k":"S"},"11-B":{"m":"BAHASA INGGRIS","k":"D"},"12-A":{"m":"PENJASKES","k":""},"12-B":{"m":"DESAIN GRAFIS","k":""}}},{"jam":"08.15 - 09.20","ist":false,"c":{"10-A":{"m":"BAHASA ARAB","k":"Q"},"10-B":{"m":"DESAIN GRAFIS","k":"B"},"11-A":{"m":"FIQIH","k":"P"},"11-B":{"m":"PENJASKES","k":"O"},"12-A":{"m":"TIK","k":"A"},"12-B":{"m":"ALQURAN HADIST","k":"C"}}},{"jam":"09.20 - 09.55","ist":true,"c":{}},{"jam":"09.55 - 11.05","ist":false,"c":{"10-A":{"m":"TIK","k":"A"},"10-B":{"m":"IPA FISIKA","k":"E"},"11-A":{"m":"BAHASA INDONESIA","k":"R"},"11-B":{"m":"SKI","k":"M"},"12-A":{"m":"BAHASA INGGRIS","k":"D"},"12-B":{"m":"BAHASA INGGRIS","k":"D"}}},{"jam":"11.05 - 12.15","ist":false,"c":{"10-A":{"m":"BAHASA INGGRIS","k":"D"},"10-B":{"m":"IPA BIOLOGI","k":"D"},"11-A":{"m":"TIK","k":"A"},"11-B":{"m":"UBUDIYAH","k":"Q"},"12-A":{"m":"FIQIH","k":"P"},"12-B":{"m":"BAHASA ARAB","k":"Q"}}}]},{"nama":"JUMAT","slots":[{"jam":"07.00 - 08.00","ist":false,"c":{"10-A":{"m":"BAHASA INDONESIA","k":"K"},"10-B":{"m":"PENDIDIKAN KEWARGANEGARAAN","k":"I"},"11-A":{"m":"DESAIN GRAFIS","k":"B"},"11-B":{"m":"ALQURAN HADIST","k":"C"},"12-A":{"m":"IPA","k":""},"12-B":{"m":"IPA","k":""}}},{"jam":"08.00 - 09.00","ist":false,"c":{"10-A":{"m":"DESAIN GRAFIS","k":"B"},"10-B":{"m":"MATEMATIKA","k":"J"},"11-A":{"m":"UBUDIYAH","k":"Q"},"11-B":{"m":"TIK","k":"A"},"12-A":{"m":"IPA","k":"N/E"},"12-B":{"m":"IPA","k":"N/E"}}},{"jam":"09.00 - 10.00","ist":false,"c":{"10-A":{"m":"TIK","k":"A"},"10-B":{"m":"BAHASA INDONESIA","k":"K"},"11-A":{"m":"SKI","k":"M"},"11-B":{"m":"SENI BUDAYA","k":"L"},"12-A":{"m":"IPA","k":""},"12-B":{"m":"IPA","k":""}}}]},{"nama":"SABTU","slots":[{"jam":"07.00 - 08.15","ist":false,"c":{"10-A":{"m":"MATEMATIKA","k":"J"},"10-B":{"m":"AKIDAH AKHLAK","k":"U"},"11-A":{"m":"BAHASA INDONESIA","k":"R"},"11-B":{"m":"BAHASA INGGRIS","k":"D"},"12-A":{"m":"DESAIN GRAFIS","k":"B"},"12-B":{"m":"PKN / SEJARAH","k":"W"}}},{"jam":"08.15 - 09.20","ist":false,"c":{"10-A":{"m":"IPS","k":"F"},"10-B":{"m":"SENI BUDAYA","k":"L"},"11-A":{"m":"SENI BUDAYA","k":"L"},"11-B":{"m":"PKN / SEJARAH","k":"W"},"12-A":{"m":"BAHASA INDONESIA","k":"R"},"12-B":{"m":"AKIDAH AKHLAK","k":"U"}}},{"jam":"09.20 - 09.55","ist":true,"c":{}},{"jam":"09.55 - 11.05","ist":false,"c":{"10-A":{"m":"BAHASA INDONESIA","k":"K"},"10-B":{"m":"IPS","k":"F"},"11-A":{"m":"PKN / SEJARAH","k":"W"},"11-B":{"m":"AKIDAH AKHLAK","k":"U"},"12-A":{"m":"SKI","k":"M"},"12-B":{"m":"BAHASA INDONESIA","k":"R"}}},{"jam":"11.05 - 12.15","ist":false,"c":{"10-A":{"m":"ALQURAN HADIST","k":"C"},"10-B":{"m":"MATEMATIKA","k":"J"},"11-A":{"m":"IPA BIOLOGI","k":"N"},"11-B":{"m":"BAHASA INDONESIA","k":"R"},"12-A":{"m":"PKN / SEJARAH","k":"M"},"12-B":{"m":"UBUDIYAH","k":"W"}}}]}]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -688,11 +688,12 @@ const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getF
 let me=null,isAdmin=false,tab="",siswa=[];
 // Role (field "role" di koleksi guru): "admin" = semua fitur. "guru" (default) = hanya Akademik, Kegiatan Madrasah, Grup Chat.
 // Role "staf" punya hak akses yang sama dengan "guru".
-const normRole=r=>{r=String(r||"").trim().toLowerCase();return r==="admin"?"admin":(r==="staf"||r==="staff")?"staf":"guru"};
-const roleLbl=r=>({admin:"Admin",staf:"Staf",guru:"Guru"})[normRole(r)];
+const normRole=r=>{r=String(r||"").trim().toLowerCase();return r==="admin"?"admin":r==="bendahara"?"bendahara":(r==="staf"||r==="staff")?"staf":"guru"};
+const roleLbl=r=>({admin:"Admin",bendahara:"Bendahara",staf:"Staf",guru:"Guru"})[normRole(r)];
 const normSert=v=>{v=String(v||"").trim();return !v?"":/^inpass/i.test(v)?"Inpassing":/^(non|tidak|belum|bukan)/i.test(v)?"Non Sertifikasi":"Sertifikasi"};
 const sertPill=v=>{v=normSert(v);return v?`<span class="pill ${v==="Sertifikasi"?"bg-emerald-100 text-emerald-700":v==="Inpassing"?"bg-sky-100 text-sky-700":"bg-slate-100 text-slate-600"}">${v}</span>`:'<span class="text-xs text-slate-400">-</span>'};
-const isGuruRole=()=>isAdmin&&me&&me.role!=="admin";
+const isGuruRole=()=>isAdmin&&me&&me.role!=="admin"&&me.role!=="bendahara";
+const bolehKas=()=>!!(me&&isAdmin&&(me.dev||me.role==="bendahara"));
 const GURU_OK=new Set(["Menu","Jadwal","Absensi","Nilai","Rekap","Jurnal","Presensi","Kegiatan","RekapKegiatan","Chat","SlipGaji","Pengganti","Peringatan","KartuGuru"]);
 
 const LS_ME="myigiMe";let saved=null;try{saved=localStorage.getItem(LS_ME)||sessionStorage.getItem("me")}catch(e){}
@@ -762,7 +763,7 @@ window.doLogin=async()=>{
       }
       if(dt){found=true;if(norm(dt.sandi)===p)g=dt}
     }
-    if(g){ isAdmin=true; const dev=DEV_IDS.includes(key(u)); me={nama:dev?"DEVELOPER":g.nama,idGuru:g.idGuru||"",role:dev?"admin":normRole(g.role),sertifikasi:normSert(g.sertifikasi),dev,keu:KEU_IDS.includes(key(u))}; }
+    if(g){ isAdmin=true; const dev=DEV_IDS.includes(key(u)); me={nama:dev?"DEVELOPER":g.nama,idGuru:g.idGuru||"",role:dev?"admin":normRole(g.role),sertifikasi:normSert(g.sertifikasi),dev,keu:KEU_IDS.includes(key(u))||normRole(g.role)==="bendahara"}; }
     else if(found){return fail("Sandi salah untuk ID ini. Cek lagi sandi di menu Guru (huruf besar/kecil berpengaruh, angka nol di depan bisa hilang jika file Excel berformat angka).")}
     else{
       const nis=String(u).replace(/\s/g,"");
@@ -796,7 +797,7 @@ function start(){
   $("menu").innerHTML=`<div class="px-3 py-2 border-b mb-1"><div class="font-bold text-sm">${esc(me.nama)}</div><div class="text-xs text-slate-500">${isAdmin?(esc(roleLbl(me.role))+(me.role!=="admin"&&me.sertifikasi?" · "+esc(me.sertifikasi):"")):esc(me.kelas)}</div></div>`
    +(isAdmin?"":`<button class="mi" onclick="go('Notifikasi')">${IC.bell}<span>Notifikasi</span><span id="bdg" class="ml-auto"></span></button><button class="mi" onclick="go('KartuID')"><span style="font-size:1.2rem">🪪</span><span>Kartu ID &amp; QR</span></button><button class="mi" onclick="go('LayananMandiri')"><span style="font-size:1.2rem">🙋</span><span>Layanan Mandiri</span></button><button class="mi" onclick="go('Bantuan')">${IC.help}<span>Bantuan (CS)</span></button><button class="mi" onclick="go('Chat')">${IC.chat}<span>Grup Chat</span></button>`)
    +`<button class="mi" onclick="laporBug()"><span style="font-size:1.2rem">🐞</span><span>Laporkan BUG</span></button>`
-   +`<button class="mi" style="color:#be123c" onclick="logout()">${IC.out}<span>Keluar</span></button><div class="text-xs text-slate-400 text-center py-1">Versi 29-12-A</div>`;
+   +`<button class="mi" style="color:#be123c" onclick="logout()">${IC.out}<span>Keluar</span></button><div class="text-xs text-slate-400 text-center py-1">Versi 29-12-B</div>`;
   $("acc").innerHTML=IC.user+'<span id="bdg2" class="bdg2" style="display:none"></span>';sbBuild();
   go(isAdmin?"Menu":"Beranda");
   if(!isAdmin){refreshBadge();fsGet(me.nisn).then(f=>{fsMe=f;fsSide()})}
@@ -855,6 +856,7 @@ Beranda:async()=>{
   <h1 class="text-xl sm:text-3xl font-extrabold leading-tight">${esc(me.nama)}</h1><p class="text-xs mt-1 opacity-80">Ketuk foto untuk mengubah</p></div></div>
   <div class="flex gap-8 text-sm pt-2"><div><div class="opacity-70 text-xs">NISN</div><b>${esc(me.nisn)}</b></div><div><div class="opacity-70 text-xs">Kelas</div><b>${esc(me.kelas)}</b></div></div></section>
   <section class="grid grid-cols-3 gap-3 mt-4">${[["Jadwal","📅"],["Nilai","📝"],["Pembayaran","💳"]].map(([t,i])=>`<button class="tile" onclick="go('${t}')"><span class="text-3xl">${i}</span><span class="text-sm font-bold">${t}</span></button>`).join("")}</section>
+  <section class="mt-3"><button class="card w-full flex items-center gap-3 text-left" onclick="go('Izin')"><span class="text-3xl">📝</span><span><b class="block">Izin / Sakit</b><span class="text-xs text-slate-500">Ajukan izin dan lihat keputusan admin</span></span></button></section>
   <section class="mt-3"><button class="card w-full flex items-center gap-3 text-left" style="border-color:var(--g)" onclick="go('Bayar')"><span class="text-3xl">💸</span><span><b class="block">Bayar</b><span class="text-xs text-slate-500">Bayar lewat QRIS dan kirim bukti transfer</span></span></button></section>
   ${kalWrap()}
   <div id="hiBox">${hiHtml([],ab)}</div>
@@ -868,7 +870,7 @@ Beranda:async()=>{
 },
 Pelanggaran:async()=>`<h2 class="font-extrabold mb-2">Semua Pelanggaran</h2>`+dfList("spel",(await all("pelanggaran")).filter(x=>x.nisn===me.nisn).sort((a,b)=>b.waktu>a.waktu?1:-1),{dateOf:x=>x.waktu,empty:"Tidak ada catatan pelanggaran.",render:x=>`<div class="card mb-2" style="border-left:4px solid #e11d48">⚠️ <b>${esc(x.ket)}</b><div class="text-xs text-slate-500">${esc(x.waktu)}</div></div>`}),
 Prestasi:async()=>`<h2 class="font-extrabold mb-2">Semua Prestasi</h2>`+dfList("spre",(await all("prestasi")).filter(x=>x.nisn===me.nisn).sort((a,b)=>String(b.tgl)>String(a.tgl)?1:-1),{dateOf:x=>x.tgl,empty:"Belum ada prestasi.",render:x=>`<div class="card mb-2" style="border-left:4px solid var(--gold)">🏆 <b>${esc(x.judul)}</b><div class="text-xs text-slate-500">${esc(x.tgl)} - ${esc(x.ket)}</div></div>`}),
-Jadwal:async()=>{JD=await getJD();const k=JD.kelas.find(x=>x.id===String(me.kelas||"").toUpperCase());SJ={kelas:k?k.id:JD.kelas[0].id,hari:todayHari(JD),found:!!k};return `<div id="sj">${studentJ()}</div>`},
+Jadwal:async()=>{JD=await getJD();const k=JD.kelas.find(x=>x.id===kelasNorm(me.kelas));SJ={kelas:k?k.id:"",hari:todayHari(JD),found:!!k};return `<div id="sj">${studentJ()}</div>`},
 Notifikasi:async()=>{
   const p=(await all("pengumuman")).sort((a,b)=>b.waktu>a.waktu?1:-1),prev=getSeen();
   setSeen(p[0]?.waktu||"");clearBadge();
@@ -1071,6 +1073,7 @@ window.filterGuru=()=>{GQ.q=$("gq").value;GQ.role=$("gr").value;GQ.sert=$("gs").
 window.sortGuru=by=>{GQ.dir=GQ.by===by?-GQ.dir:1;GQ.by=by;$("gtbl").innerHTML=guruTable()};
 const nextGuruId=ex=>{const used=new Set(ex.map(x=>key(x.id)));let n=ex.reduce((m,x)=>{const r=/^gr(\d+)$/.exec(key(x.idGuru||x.id));return r?Math.max(m,+r[1]):m},0)+1,id;do{id="GR"+String(n++).padStart(3,"0")}while(used.has(key(id)));return id};
 window.addGuru=async()=>{const nm=$("gnm").value.trim(),tg=$("gtl").value,role=$("grl").value,sertifikasi=$("gsr").value;
+  if(role==="bendahara"&&!bolehKeu())return alert("Akun bendahara hanya bisa dibuat oleh Developer, ID keuangan, atau bendahara.");
   if(!nm||!tg)return alert("Isi nama dan tanggal lahir.");
   try{const idGuru=nextGuruId(await all("guru")),sandi=ddmmyyyy(tg);
     await setDoc(doc(db,"guru",key(idGuru)),{idGuru,nama:nm,sandi,role,sertifikasi,tglLahir:tg,tgl:sandi});
@@ -1082,14 +1085,15 @@ window.editGuru=id=>{const x=GURUV.find(v=>v.id===id);if(!x)return;
   modal(`<h3 class="font-extrabold">Edit akun guru / staf</h3>`
    +lbl("ID Guru (tidak dapat diubah)",`<input class="inp" value="${esc(x.idGuru||x.id)}" disabled>`)
    +lbl("Nama",`<input id="egn" class="inp" value="${esc(x.nama||"")}">`)
-   +lbl("Role",`<select id="egr" class="inp"><option value="guru" ${normRole(x.role)==="guru"?"selected":""}>Guru (Akademik, Kegiatan, Chat & Guru Pengganti)</option><option value="staf" ${normRole(x.role)==="staf"?"selected":""}>Staf (fitur sama seperti Guru)</option><option value="admin" ${normRole(x.role)==="admin"?"selected":""}>Admin (semua fitur)</option></select>`)
+   +lbl("Role",`<select id="egr" class="inp"><option value="guru" ${normRole(x.role)==="guru"?"selected":""}>Guru (Akademik, Kegiatan, Chat & Guru Pengganti)</option><option value="staf" ${normRole(x.role)==="staf"?"selected":""}>Staf (fitur sama seperti Guru)</option><option value="admin" ${normRole(x.role)==="admin"?"selected":""}>Admin (semua fitur)</option><option value="bendahara" ${normRole(x.role)==="bendahara"?"selected":""}>Bendahara (semua fitur admin + keuangan)</option></select>`)
    +lbl("Status sertifikasi",`<select id="egs2" class="inp"><option value="" ${!normSert(x.sertifikasi)?"selected":""}>Belum diisi</option><option ${normSert(x.sertifikasi)==="Sertifikasi"?"selected":""}>Sertifikasi</option><option ${normSert(x.sertifikasi)==="Inpassing"?"selected":""}>Inpassing</option><option ${normSert(x.sertifikasi)==="Non Sertifikasi"?"selected":""}>Non Sertifikasi</option></select>`)
    +lbl("Tanggal lahir",`<input id="egt" type="date" class="inp" value="${esc(x.tglLahir||"")}" data-prev="${esc(x.tglLahir||"")}" oninput="gSync()">`)
    +lbl("Sandi login (otomatis ikut tanggal lahir ddmmyyyy, boleh diubah)",`<input id="egs" class="inp font-mono" value="${esc(x.sandi||"")}">`)
    +`<div class="flex gap-2 mt-4"><button class="btn flex-1" onclick="saveGuru('${x.id}')">Simpan</button><button class="btn2" onclick="closeModal()">Batal</button></div>`)};
 window.saveGuru=async id=>{const nama=$("egn").value.trim(),role=$("egr").value,sertifikasi=$("egs2").value,sandi=$("egs").value.trim(),tg=$("egt").value;
   if(!nama||!sandi)return alert("Nama dan sandi wajib diisi.");
-  if(role!=="admin"&&key(me.idGuru)===id&&me.role==="admin")return alert("Anda tidak bisa menurunkan role akun yang sedang dipakai.");
+  if((role==="bendahara"||normRole(GURUV.find(g=>g.id===id)?.role)==="bendahara")&&!bolehKeu())return alert("Akun bendahara hanya bisa diatur oleh Developer, ID keuangan, atau bendahara.");
+  if(role!=="admin"&&role!=="bendahara"&&key(me.idGuru)===id&&!isGuruRole())return alert("Anda tidak bisa menurunkan role akun yang sedang dipakai.");
   try{await updateDoc(doc(db,"guru",id),{nama,role,sertifikasi,sandi,tglLahir:tg||"",tgl:ddmmyyyy(tg)})}catch(e){return alert("Gagal menyimpan ("+(e.code||e.message)+")")}
   closeModal();go("Guru")};
 
@@ -1101,11 +1105,11 @@ Rekap:async()=>{const k=[...new Set(siswa.map(x=>x.kelas))].sort(),t=today();
  ${isGuruRole()?"":`<button class="btn" onclick="exportRekap()">⬇ Ekspor ke Excel</button>`}</div><div id="rks"></div>`},
 Guru:async()=>{GURUV=await all("guru");GQ={role:"",sert:"",q:"",by:"nama",dir:1};
  return `<div class="card space-y-2 mb-4"><h2 class="font-extrabold">Tambah akun guru / staf</h2><p class="text-xs text-slate-500">ID guru dibuat otomatis (GR001, GR002, dst). Sandi awal = tanggal lahir format ddmmyyyy, dan bisa diubah lewat tombol Edit.</p>
-  <input id="gnm" class="inp" placeholder="Nama guru / staf"><div class="grid grid-cols-2 gap-2"><div><label class="text-xs text-slate-500">Tanggal lahir</label><input id="gtl" type="date" class="inp"></div><div><label class="text-xs text-slate-500">Role</label><select id="grl" class="inp"><option value="guru">Guru</option><option value="staf">Staf</option><option value="admin">Admin</option></select></div></div>
+  <input id="gnm" class="inp" placeholder="Nama guru / staf"><div class="grid grid-cols-2 gap-2"><div><label class="text-xs text-slate-500">Tanggal lahir</label><input id="gtl" type="date" class="inp"></div><div><label class="text-xs text-slate-500">Role</label><select id="grl" class="inp"><option value="guru">Guru</option><option value="staf">Staf</option><option value="admin">Admin</option><option value="bendahara">Bendahara</option></select></div></div>
   <div><label class="text-xs text-slate-500">Status sertifikasi</label><select id="gsr" class="inp"><option>Sertifikasi</option><option>Inpassing</option><option selected>Non Sertifikasi</option></select></div>
   <button class="btn" onclick="addGuru()">Buat akun</button></div>
  <details class="card mb-4"><summary class="font-bold cursor-pointer text-sm">Upload data guru dari Excel</summary><div class="space-y-2 mt-3"><p class="text-xs text-slate-500">File .xlsx atau .csv dengan kolom: ID GURU, SANDI, NAMA GURU, ROLE (opsional: guru / staf / admin, kosong = guru), dan SERTIFIKASI (opsional: Sertifikasi / Inpassing / Non Sertifikasi). Akun dengan ID yang sama akan diperbarui.</p><input id="gf" type="file" accept=".xlsx,.xls,.csv" class="inp"><button class="btn" onclick="importGuru()">Upload</button></div></details>
- <div class="grid grid-cols-3 gap-2 mb-3"><input id="gq" class="inp" placeholder="🔍 Cari nama / ID" oninput="filterGuru()"><select id="gr" class="inp" onchange="filterGuru()"><option value="">Semua role</option><option value="guru">Guru</option><option value="staf">Staf</option><option value="admin">Admin</option></select><select id="gs" class="inp" onchange="filterGuru()"><option value="">Semua status</option><option>Sertifikasi</option><option>Inpassing</option><option>Non Sertifikasi</option></select></div>
+ <div class="grid grid-cols-3 gap-2 mb-3"><input id="gq" class="inp" placeholder="🔍 Cari nama / ID" oninput="filterGuru()"><select id="gr" class="inp" onchange="filterGuru()"><option value="">Semua role</option><option value="guru">Guru</option><option value="staf">Staf</option><option value="admin">Admin</option><option value="bendahara">Bendahara</option></select><select id="gs" class="inp" onchange="filterGuru()"><option value="">Semua status</option><option>Sertifikasi</option><option>Inpassing</option><option>Non Sertifikasi</option></select></div>
  <div id="gtbl">${guruTable()}</div>`},
 Jadwal:async()=>{JD=await getJD();try{GURUV=await all("guru")}catch(e){GURUV=[]}JH=todayHari(JD);const can=!isGuruRole();
  return `<div id="jmx">${adminJ()}</div>`+(can?`<details class="card mt-5"><summary class="font-bold cursor-pointer text-sm">Upload jadwal dari Excel</summary><div class="space-y-2 mt-3"><p class="text-xs text-slate-500">Gunakan format file Jadwal_Pelajaran.xlsx: kolom HARI dan JAM, lalu pasangan kolom Mata Pelajaran + KG untuk tiap kelas (X-A, X-B, XI-A, XI-B, XII-A, XII-B). <b class="text-rose-600">Upload akan mengganti seluruh jadwal.</b></p><input id="jf" type="file" accept=".xlsx,.xls,.csv" class="inp"><button class="btn" onclick="importJadwal()">Upload jadwal</button></div></details>`:"")},
@@ -1518,10 +1522,10 @@ window.importJadwal=async()=>{const f=$("jf").files[0];if(!f)return alert("Pilih
   JD=nj;if(await persist()){alert("Jadwal berhasil diupload.");go("Jadwal")}};
 
 // ---------- SISWA ----------
-const studentJ=()=>{const kl=JD.kelas.find(x=>x.id===SJ.kelas)||JD.kelas[0],h=JD.hari.find(x=>x.nama===SJ.hari)||JD.hari[0];
+const studentJ=()=>{const kl=JD.kelas.find(x=>x.id===SJ.kelas);if(!kl)return `<div class="card"><h2 class="font-extrabold">Jadwal Pelajaran</h2><p class="text-sm text-slate-500 mt-1">Jadwal kelas ${esc(me.kelas||"-")} belum tersedia. Hubungi admin.</p></div>`;const h=JD.hari.find(x=>x.nama===SJ.hari)||JD.hari[0];
   const rows=h.slots.map(s=>{if(s.ist)return `<tr class="border-t" style="background:#fbf3df"><td class="p-3 whitespace-nowrap font-semibold">${esc(s.jam)}</td><td class="p-3 font-semibold" colspan="2">☕ Istirahat</td></tr>`;
     const c=s.c[kl.id];if(!c)return "";return `<tr class="border-t"><td class="p-3 whitespace-nowrap font-semibold">${esc(s.jam)}</td><td class="p-3">${esc(c.m)}</td><td class="p-3 text-slate-600">${esc(gNama(c,JD)||"-")}</td></tr>`}).join("");
-  return `<div class="card mb-3"><div class="flex items-center justify-between gap-3"><div><h2 class="font-extrabold">Jadwal Pelajaran</h2><div class="text-sm text-slate-500">${esc(kl.label)}${JD.wali?.[kl.tingkat]?" &middot; Wali kelas: "+esc(JD.wali[kl.tingkat]):""}</div></div>${SJ.found?"":`<select class="inp" style="max-width:150px" onchange="pickKelasS(this.value)">${JD.kelas.map(k=>`<option value="${k.id}" ${k.id===kl.id?"selected":""}>${esc(k.label)}</option>`).join("")}</select>`}</div>${SJ.found?"":`<p class="text-xs text-rose-600 mt-2">Kelas Anda (${esc(me.kelas||"-")}) belum ada di jadwal, silakan pilih kelas.</p>`}</div>`
+  return `<div class="card mb-3"><div class="flex items-center justify-between gap-3"><div><h2 class="font-extrabold">Jadwal Pelajaran</h2><div class="text-sm text-slate-500">${esc(kl.label)}${JD.wali?.[kl.tingkat]?" &middot; Wali kelas: "+esc(JD.wali[kl.tingkat]):""}</div></div></div></div>`
    +hariPills(h.nama,"pickHariS")+`<div class="card overflow-x-auto p-0"><table class="w-full text-sm"><thead style="background:var(--g);color:#fff"><tr><th class="text-left p-3">Jam</th><th class="text-left p-3">Mata Pelajaran</th><th class="text-left p-3">Guru</th></tr></thead><tbody>${rows||`<tr><td class="p-4 text-slate-500" colspan="3">Tidak ada pelajaran.</td></tr>`}</tbody></table></div>`};
 window.pickHariS=h=>{SJ.hari=h;$("sj").innerHTML=studentJ()};
 window.pickKelasS=k=>{SJ.kelas=k;$("sj").innerHTML=studentJ()};
@@ -1530,14 +1534,15 @@ const readSheet=async id=>{const f=$(id).files[0];if(!f){alert("Pilih file.");re
 const gv=(r,k)=>r[Object.keys(r).find(h=>h.toLowerCase().includes(k))]??"";
 window.setRole=async(id,role)=>{
   if(isGuruRole())return;
-  if(role!=="admin"&&key(me.idGuru)===id)return alert("Anda tidak bisa menurunkan role akun yang sedang dipakai.");
+  if((role==="bendahara"||normRole(GURUV.find(g=>g.id===id)?.role)==="bendahara")&&!bolehKeu())return;
+  if(role!=="admin"&&role!=="bendahara"&&key(me.idGuru)===id)return alert("Anda tidak bisa menurunkan role akun yang sedang dipakai.");
   if(!confirm("Ubah role akun ini menjadi "+(role==="admin"?"Admin (akses semua fitur)":roleLbl(role)+" (Akademik, Guru Pengganti, Kegiatan Madrasah, Grup Chat)")+"?"))return;
   await updateDoc(doc(db,"guru",id),{role});go("Guru");
 };
 window.importGuru=async()=>{
   const rows=await readSheet("gf");if(!rows)return;
   let n=0,nn=0,b=writeBatch(db);
-  for(const r of rows){const hk=Object.keys(r).find(h=>/(^|[^a-z])id([^a-z]|$)/i.test(h)),idGuru=String(hk?r[hk]:"").trim(),nm=String(gv(r,"nama")).trim(),sandi=String(gv(r,"sandi")).trim(),id=key(idGuru),rk=Object.keys(r).find(h=>/role|peran/i.test(h)),rl=rk?String(r[rk]).trim().toLowerCase():"",sk=Object.keys(r).find(h=>/sertif/i.test(h)),sv=sk?normSert(r[sk]):"";if(!id||!sandi)continue;
+  for(const r of rows){const hk=Object.keys(r).find(h=>/(^|[^a-z])id([^a-z]|$)/i.test(h)),idGuru=String(hk?r[hk]:"").trim(),nm=String(gv(r,"nama")).trim(),sandi=String(gv(r,"sandi")).trim(),id=key(idGuru),rk=Object.keys(r).find(h=>/role|peran/i.test(h)),rl0=rk?String(r[rk]).trim().toLowerCase():"",rl=rl0==="bendahara"&&!bolehKeu()?"":rl0,sk=Object.keys(r).find(h=>/sertif/i.test(h)),sv=sk?normSert(r[sk]):"";if(!id||!sandi)continue;
    if(!nm)nn++;b.set(doc(db,"guru",id),{idGuru,nama:nm||idGuru,sandi,...(rl?{role:normRole(rl)}:{}),...(sv?{sertifikasi:sv}:{})},{merge:true});if(++n%400===0){await b.commit();b=writeBatch(db)}}
   await b.commit();alert(n+" akun guru berhasil diupload."+(nn?"\n"+nn+" baris tidak punya NAMA GURU, jadi namanya memakai ID Guru. Cek nama kolomnya.":""));go("Guru");
 };
@@ -1680,14 +1685,81 @@ window.sjStart=(harian=[])=>{
   window.__sj=[onSnapshot(query(collection(db,"jurnal"),where("absenKelas","==",me.kelas||"")),s=>{const j=s.docs.map(d=>d.data());alphaHitung(j,harian);hiDraw(j,harian)},e=>{console.error("Riwayat absensi:",e);alphaHitung([],harian)})];
 };
 
+// ============ IZIN / SAKIT SISWA ============
+const IZ_ST={Menunggu:"bg-amber-100 text-amber-700",Disetujui:"bg-emerald-100 text-emerald-700",Ditolak:"bg-rose-100 text-rose-700"};
+const izSort=a=>a.sort((x,y)=>String(y.waktu).localeCompare(String(x.waktu)));
+const izCard=(x,adm)=>`<div class="card mb-2"><div class="flex justify-between gap-2"><div>${adm?`<b class="block">${esc(x.nama)} · ${esc(x.kelas)}</b>`:""}<b>${esc(x.jenis)}</b> <span class="text-sm text-slate-500">${fmtTgl(x.tgl)}${x.sampai&&x.sampai!==x.tgl?" s.d. "+fmtTgl(x.sampai):""}</span></div><span class="pill h-fit ${IZ_ST[x.status]||""}">${esc(x.status)}</span></div>
+ <p class="text-sm mt-1">${esc(x.alasan)}</p>${x.catatan?`<p class="text-sm mt-1 text-slate-600"><b>Keterangan admin:</b> ${esc(x.catatan)}</p>`:""}
+ <div class="flex flex-wrap gap-2 mt-2">${x.adaFoto?`<button class="btn2" onclick="izFoto('${x.id}')">📷 Lihat foto</button>`:""}${adm?`<button class="btn" onclick="izPutus('${x.id}','Disetujui')">ACC</button><button class="btn2" style="color:#be123c" onclick="izPutus('${x.id}','Ditolak')">Tolak</button>`:""}</div></div>`;
+S.Izin=async()=>{
+  const a=izSort((await getDocs(query(collection(db,"izinSiswa"),where("nisn","==",me.nisn)))).docs.map(d=>({id:d.id,...d.data()})));
+  return `<div class="card mb-4"><h2 class="font-extrabold">Ajukan Izin / Sakit</h2>
+  ${lbl("Jenis",`<select id="izJ" class="inp" onchange="document.getElementById('izFl').textContent=this.value==='Sakit'?'Foto surat dokter / bukti sakit (wajib)':'Foto pendukung (boleh kosong)'"><option>Izin</option><option>Sakit</option></select>`)}
+  <div class="grid grid-cols-2 gap-2"><div>${lbl("Dari tanggal",`<input id="izA" type="date" class="inp" value="${today()}">`)}</div><div>${lbl("Sampai tanggal",`<input id="izB" type="date" class="inp" value="${today()}">`)}</div></div>
+  ${lbl("Keterangan",`<textarea id="izK" class="inp" rows="3" maxlength="500" placeholder="Tulis alasannya"></textarea>`)}
+  <label id="izFl" class="block text-xs text-slate-500 mt-2 mb-1">Foto pendukung (boleh kosong)</label><input id="izF" type="file" accept="image/*" class="inp">
+  <button id="izBtn" class="btn mt-3" onclick="izKirim()">Kirim pengajuan</button></div>
+  <h2 class="font-extrabold mb-2">Riwayat pengajuan</h2>${list(a,x=>izCard(x),"Belum ada pengajuan.")}`};
+window.izKirim=async()=>{
+  const jenis=$("izJ").value,tgl=$("izA").value,sampai=$("izB").value,alasan=$("izK").value.trim(),f=$("izF").files[0],B=$("izBtn");
+  if(!tgl||!sampai||sampai<tgl)return alert("Periksa tanggalnya.");
+  if(!alasan)return alert("Isi keterangan.");
+  if(jenis==="Sakit"&&!f)return alert("Untuk sakit, foto bukti wajib diunggah.");
+  B.disabled=true;B.textContent="Mengirim…";
+  try{
+    const foto=f?await imgData(f):"",ref=doc(collection(db,"izinSiswa")),b=writeBatch(db);
+    b.set(ref,{nisn:me.nisn,nama:me.nama,kelas:me.kelas||"",jenis,tgl,sampai,alasan,adaFoto:!!foto,status:"Menunggu",catatan:"",waktu:new Date().toISOString()});
+    if(foto)b.set(doc(db,"izinFoto",ref.id),{foto});
+    await b.commit();alert("Pengajuan terkirim. Tunggu keputusan admin.");go("Izin");
+  }catch(e){alert("Gagal mengirim: "+(e.message||e.code));B.disabled=false;B.textContent="Kirim pengajuan"}
+};
+window.izFoto=async id=>{try{const d=await getDoc(doc(db,"izinFoto",id));if(!d.exists())return alert("Foto tidak ditemukan.");modal(`<img alt="Bukti izin" style="width:100%" src="${esc(d.data().foto)}"><button class="btn2 mt-3" onclick="closeModal()">Tutup</button>`);}catch(e){alert("Gagal memuat foto.")}};
+let IZA=[];
+const izList=()=>{const s=$("izS")?$("izS").value:"Menunggu";return list(IZA.filter(x=>!s||x.status===s),x=>izCard(x,true),"Tidak ada pengajuan.")};
+window.izFilter=()=>{$("izL").innerHTML=izList()};
+A.IzinSiswa=async()=>{IZA=izSort(await all("izinSiswa"));const n=IZA.filter(x=>x.status==="Menunggu").length;
+  return `<h2 class="font-extrabold mb-2">Izin Siswa (${n} menunggu)</h2><select id="izS" class="inp mb-3" onchange="izFilter()"><option value="Menunggu">Menunggu</option><option value="Disetujui">Disetujui</option><option value="Ditolak">Ditolak</option><option value="">Semua</option></select><div id="izL">${list(IZA.filter(x=>x.status==="Menunggu"),x=>izCard(x,true),"Tidak ada pengajuan.")}</div>`};
+window.izPutus=async(id,status)=>{
+  if(isGuruRole())return;
+  const catatan=prompt(status+": tulis keterangan untuk siswa (boleh kosong)",IZA.find(x=>x.id===id)?.catatan||"");
+  if(catatan===null)return;
+  try{await updateDoc(doc(db,"izinSiswa",id),{status,catatan:catatan.trim(),diputusOleh:me.nama,diputusPada:new Date().toISOString()});go("IzinSiswa")}catch(e){alert("Gagal menyimpan: "+(e.message||e.code))}
+};
+// ============ CATATAN KEUANGAN (bendahara & developer) ============
+let KAS=[];
+const kasPilih=()=>{const m=$("ksB")?$("ksB").value:today().slice(0,7);return KAS.filter(x=>!m||x.tgl.startsWith(m)).sort((a,b)=>(b.tgl+b.waktu).localeCompare(a.tgl+a.waktu))};
+const kasSum=(a,j)=>a.filter(x=>x.jenis===j).reduce((n,x)=>n+x.jumlah,0);
+const kasIsi=a=>{const m=kasSum(a,"Masuk"),k=kasSum(a,"Keluar"),saldo=kasSum(KAS,"Masuk")-kasSum(KAS,"Keluar");
+  return `<div class="grid grid-cols-3 gap-2 mb-3">${[["Masuk",m,"#16a34a"],["Keluar",k,"#e11d48"],["Saldo total",saldo,"#2563eb"]].map(([t,v,c])=>`<div class="card text-center"><div class="text-xs text-slate-500">${t}</div><b style="color:${c}">${rp(v)}</b></div>`).join("")}</div>`
+  +list(a,x=>`<div class="card mb-2 flex justify-between gap-2"><div style="min-width:0"><b>${esc(x.ket)}</b><div class="text-xs text-slate-500">${fmtTgl(x.tgl)} · ${esc(x.oleh)}</div></div><div class="text-right"><b style="color:${x.jenis==="Masuk"?"#16a34a":"#e11d48"}">${x.jenis==="Masuk"?"+":"−"} ${rp(x.jumlah)}</b><br><button class="text-xs text-rose-600" onclick="kasHapus('${x.id}')">Hapus</button></div></div>`,"Belum ada catatan pada periode ini.")};
+window.kasFilter=()=>{$("ksL").innerHTML=kasIsi(kasPilih())};
+A.Kas=async()=>{KAS=await all("kasMadrasah");const bl=today().slice(0,7);
+  return `<div class="card mb-4"><h2 class="font-extrabold">CATATAN KEUANGAN</h2>
+  <div class="grid grid-cols-2 gap-2"><div>${lbl("Jenis",`<select id="ksJ" class="inp"><option value="Masuk">Uang masuk</option><option value="Keluar">Uang keluar</option></select>`)}</div><div>${lbl("Tanggal",`<input id="ksT" type="date" class="inp" value="${today()}">`)}</div></div>
+  ${lbl("Jumlah (Rp)",`<input id="ksN" type="number" min="1" inputmode="numeric" class="inp">`)}${lbl("Keterangan",`<input id="ksK" class="inp" maxlength="200">`)}
+  <button class="btn mt-3" onclick="kasSimpan()">Simpan catatan</button></div>
+  <div class="flex gap-2 mb-3"><input id="ksB" type="month" class="inp" value="${bl}" onchange="kasFilter()"><button class="btn2" style="white-space:nowrap" onclick="kasEkspor()">⬇ Excel</button></div>
+  <p class="text-xs text-slate-500 mb-2">Kosongkan bulan untuk melihat semua catatan.</p>
+  <div id="ksL">${kasIsi(KAS.filter(x=>x.tgl.startsWith(bl)).sort((a,b)=>(b.tgl+b.waktu).localeCompare(a.tgl+a.waktu)))}</div>`};
+window.kasSimpan=async()=>{
+  if(!bolehKas())return;
+  const jumlah=Math.round(+$("ksN").value),ket=$("ksK").value.trim(),tgl=$("ksT").value;
+  if(!tgl||!ket||!(jumlah>0))return alert("Isi tanggal, jumlah, dan keterangan.");
+  try{await addDoc(collection(db,"kasMadrasah"),{jenis:$("ksJ").value,tgl,jumlah,ket,oleh:me.nama,waktu:new Date().toISOString()});go("Kas")}catch(e){alert("Gagal menyimpan: "+(e.message||e.code))}
+};
+window.kasHapus=async id=>{if(!bolehKas()||!confirm("Hapus catatan ini?"))return;try{await deleteDoc(doc(db,"kasMadrasah",id));go("Kas")}catch(e){alert("Gagal menghapus.")}};
+window.kasEkspor=()=>{const a=kasPilih().reverse();if(!a.length)return alert("Belum ada data.");
+  const ws=XLSX.utils.aoa_to_sheet([["Tanggal","Keterangan","Masuk","Keluar","Dicatat oleh"],...a.map(x=>[fmtTgl(x.tgl),x.ket,x.jenis==="Masuk"?x.jumlah:"",x.jenis==="Keluar"?x.jumlah:"",x.oleh]),["","TOTAL",kasSum(a,"Masuk"),kasSum(a,"Keluar"),""]]);
+  ws["!cols"]=[12,40,15,15,20].map(wch=>({wch}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Kas");XLSX.writeFile(wb,"Catatan_Keuangan_"+($("ksB").value||"semua")+".xlsx")};
+
 // ============ SIDEBAR MENU (guru, siswa, developer) ============
-const SB_SISWA=[["Beranda","🏠","#dbeafe"],["Jadwal","📅","#e0f2fe"],["Nilai","📝","#ecfccb"],["Pembayaran","💳","#d1fae5"],["Bayar","💸","#dcfce7"],["Pelanggaran","⚠️","#ffe4e6"],["Prestasi","🏆","#fef9c3"],["LayananMandiri","🙋","#fde68a","Layanan Mandiri"],["Bantuan","🎧","#cffafe"],["Chat","💬","#dbeafe","Grup Chat"],["Notifikasi","🔔","#ffedd5"],["KartuID","🪪","#fef3c7","Kartu ID & QR"]];
+const SB_SISWA=[["Beranda","🏠","#dbeafe"],["Jadwal","📅","#e0f2fe"],["Nilai","📝","#ecfccb"],["Pembayaran","💳","#d1fae5"],["Bayar","💸","#dcfce7"],["Izin","📝","#fef3c7","Izin / Sakit"],["Pelanggaran","⚠️","#ffe4e6"],["Prestasi","🏆","#fef9c3"],["LayananMandiri","🙋","#fde68a","Layanan Mandiri"],["Bantuan","🎧","#cffafe"],["Chat","💬","#dbeafe","Grup Chat"],["Notifikasi","🔔","#ffedd5"],["KartuID","🪪","#fef3c7","Kartu ID & QR"]];
 const sbItem=(k,ic,bg,lb)=>`<button class="sbi" data-k="${k}" onclick="go('${k}')"><span class="ic" style="background:${bg}">${ic}</span><span>${esc(lb||k)}</span><span class="bd hidden" data-bd="${k}"></span></button>`;
 window.sbBuild=()=>{
   let nav="";
   if(isAdmin){
     const secs=isGuruRole()?MENU.map(([s,it])=>[s==="Layanan"?"Grup Chat":s,it.filter(x=>GURU_OK.has(x[0]))]).filter(x=>x[1].length).sort((a,b)=>(a[0]==="Grup Chat")-(b[0]==="Grup Chat")):(me.dev?[...MENU,MENU_DEV]:MENU.map(([s,it])=>[s,it.filter(x=>x[0]!=="EditData")]));
-    nav=sbItem("Menu","🏠","#dbeafe","Beranda")+secs.map(([s,it])=>{const f=it.filter(x=>bolehKeu()||!KEU_PAGES.has(x[0]));return [s==="Keuangan Guru"&&!bolehKeu()?"Guru Pengganti":s,f]}).filter(x=>x[1].length).map(([s,it])=>`<div class="sbh">${esc(s)}</div>`+it.map(([k,ic,d,bg,lb])=>sbItem(k,ic,bg,lb)).join("")).join("");
+    nav=sbItem("Menu","🏠","#dbeafe","Beranda")+secs.map(([s,it])=>{const f=it.filter(x=>(bolehKeu()||!KEU_PAGES.has(x[0]))&&(x[0]!=="Kas"||bolehKas()));return [s==="Keuangan Guru"&&!bolehKeu()?"Guru Pengganti":s,f]}).filter(x=>x[1].length).map(([s,it])=>`<div class="sbh">${esc(s)}</div>`+it.map(([k,ic,d,bg,lb])=>sbItem(k,ic,bg,lb)).join("")).join("");
   }else nav=SB_SISWA.map(([k,ic,bg,lb])=>sbItem(k,ic,bg,lb)).join("");
   const sub=isAdmin?roleLbl(me.role)+(me.dev?" · Developer":""):"Kelas "+(me.kelas||"-");
   $("sb").innerHTML=`<div class="sb-head"><div class="sb-av">${esc((me.nama||"?").trim().charAt(0).toUpperCase())}</div><div style="min-width:0"><div class="font-extrabold text-sm truncate">${esc(me.nama||"")}</div><div class="text-xs text-slate-500 truncate">${esc(sub)}</div></div></div><nav class="sb-nav">${nav}</nav><div class="p-3 border-t" style="border-color:var(--line,#e5e2d6)"><button class="sbi" style="color:#be123c" onclick="logout()"><span class="ic" style="background:#ffe4e6">🚪</span><span>Keluar</span></button></div>`;
@@ -1699,8 +1771,8 @@ window.sbBadges=nb=>document.querySelectorAll("[data-bd]").forEach(e=>{const v=n
 // ============ MENU KARTU ADMIN ============
 IC.chat=svg('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>');
 const MENU=[
- ["Akademik",[["Jadwal","📅","Jadwal pelajaran semua kelas","#e0f2fe"],["Absensi","✅","Catat kehadiran harian","#dcfce7"],["Nilai","📝","Input nilai per kelas, mapel & ujian","#ecfccb","Input Nilai"],["Rekap","🗓️","Rekap kehadiran & ekspor Excel","#ede9fe","Rekap Kehadiran"],["Jurnal","📓","Isi jurnal mengajar guru","#fce7f3","Jurnal Guru"],["Presensi","📸","Absen guru dengan kamera & lokasi","#fee2e2","Presensi Guru"],["LaporanGuru","📊","Laporan bulanan guru (khusus admin)","#fef3c7","Laporan Bulanan Guru"],["Peringatan","🔔","Pengingat: tidak mengajar, jurnal & absensi belum diisi","#ffe4e6","Peringatan Guru"]]],
- ["Keuangan Guru",[["GajiGuru","💰","Hitung & kelola pembayaran guru","#d1fae5","Pembayaran Guru"],["SlipGaji","🧾","Slip gaji guru","#fef3c7","Slip Gaji"],["Pengganti","🔁","Guru pengganti jam kosong","#e0f2fe","Guru Pengganti"]]],
+ ["Akademik",[["Jadwal","📅","Jadwal pelajaran semua kelas","#e0f2fe"],["Absensi","✅","Catat kehadiran harian","#dcfce7"],["Nilai","📝","Input nilai per kelas, mapel & ujian","#ecfccb","Input Nilai"],["IzinSiswa","📨","ACC / tolak izin & sakit siswa","#fef3c7","Izin Siswa"],["Rekap","🗓️","Rekap kehadiran & ekspor Excel","#ede9fe","Rekap Kehadiran"],["Jurnal","📓","Isi jurnal mengajar guru","#fce7f3","Jurnal Guru"],["Presensi","📸","Absen guru dengan kamera & lokasi","#fee2e2","Presensi Guru"],["LaporanGuru","📊","Laporan bulanan guru (khusus admin)","#fef3c7","Laporan Bulanan Guru"],["Peringatan","🔔","Pengingat: tidak mengajar, jurnal & absensi belum diisi","#ffe4e6","Peringatan Guru"]]],
+ ["Keuangan Guru",[["Kas","📒","Catat uang masuk & keluar","#dcfce7","CATATAN KEUANGAN"],["GajiGuru","💰","Hitung & kelola pembayaran guru","#d1fae5","Pembayaran Guru"],["SlipGaji","🧾","Slip gaji guru","#fef3c7","Slip Gaji"],["Pengganti","🔁","Guru pengganti jam kosong","#e0f2fe","Guru Pengganti"]]],
  ["Data Madrasah",[["EditData","🛠️","Edit & hapus data yang diinput guru","#fef3c7","Edit Data Guru"],["Siswa","🎓","Upload & kelola data siswa","#e0e7ff"],["FotoSiswa","📷","Upload foto profil siswa per kelas","#dbeafe","Foto Siswa"],["SyaratUjian","📋","Status syarat ujian siswa per kelas","#dcfce7","Syarat Ujian"],["Guru","👩‍🏫","Akun & sandi guru","#ccfbf1"],["GuruPiket","🛡️","Atur guru piket harian (Clock In 06.30)","#fef3c7","Guru Piket"],["KartuGuru","🪪","ID card guru & foto profil","#fef3c7","Kartu ID Guru"]]],
  ["Kesiswaan",[["Pelanggaran","⚠️","Catatan kedisiplinan","#ffe4e6"],["Prestasi","🏆","Capaian & penghargaan siswa","#fef9c3"]]],
  ["PPDB",[["PPDB","📋","Data pendaftar & unduh berkas PDF","#fef3c7","Data PPDB"],["VerifPPDB","🔍","Scan QR cek keaslian berkas","#dcfce7","Verifikasi QR"]]],
