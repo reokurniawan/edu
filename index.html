@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -792,7 +793,7 @@ function start(){
   $("menu").innerHTML=`<div class="px-3 py-2 border-b mb-1"><div class="font-bold text-sm">${esc(me.nama)}</div><div class="text-xs text-slate-500">${isAdmin?(esc(roleLbl(me.role))+(me.role!=="admin"&&me.sertifikasi?" · "+esc(me.sertifikasi):"")):esc(me.kelas)}</div></div>`
    +(isAdmin?"":`<button class="mi" onclick="go('Notifikasi')">${IC.bell}<span>Notifikasi</span><span id="bdg" class="ml-auto"></span></button><button class="mi" onclick="go('KartuID')"><span style="font-size:1.2rem">🪪</span><span>Kartu ID &amp; QR</span></button><button class="mi" onclick="go('LayananMandiri')"><span style="font-size:1.2rem">🙋</span><span>Layanan Mandiri</span></button><button class="mi" onclick="go('Bantuan')">${IC.help}<span>Bantuan (CS)</span></button><button class="mi" onclick="go('Chat')">${IC.chat}<span>Grup Chat</span></button>`)
    +`<button class="mi" onclick="laporBug()"><span style="font-size:1.2rem">🐞</span><span>Laporkan BUG</span></button>`
-   +`<button class="mi" style="color:#be123c" onclick="logout()">${IC.out}<span>Keluar</span></button><div class="text-xs text-slate-400 text-center py-1">Versi 29-12-B</div>`;
+   +`<button class="mi" style="color:#be123c" onclick="logout()">${IC.out}<span>Keluar</span></button><div class="text-xs text-slate-400 text-center py-1">Versi 31-12-A</div>`;
   $("acc").innerHTML=IC.user+'<span id="bdg2" class="bdg2" style="display:none"></span>';sbBuild();
   go(isAdmin?"Menu":"Beranda");
   if(!isAdmin){refreshBadge();fsGet(me.nisn).then(f=>{fsMe=f;fsSide()})}
@@ -839,30 +840,11 @@ const empty=t=>`<p class="text-slate-500 text-sm">${t}</p>`;
 const list=(a,f,e)=>a.length?a.map(f).join(""):empty(e);
 const fileB64=f=>new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(f)});
 
-// ============ POIN PELANGGARAN ============
-let PL=[];
-const plLoad=async()=>{try{const d=await getDoc(doc(db,"pengaturan","poinPelanggaran"));PL=d.exists()?d.data().daftar||[]:[]}catch(e){console.error(e);PL=[]}};
-const poinOf=x=>Number(x.poin??PL.find(p=>p.nama.toLowerCase()===String(x.ket||"").toLowerCase())?.poin??0);
-const poinTotal=a=>a.reduce((n,x)=>n+poinOf(x),0);
-const plBox=()=>kalCanEdit()?`<details class="card mb-4"><summary class="font-bold cursor-pointer text-sm">Daftar pelanggaran & poin (${PL.length})</summary><div class="space-y-2 mt-3"><p class="text-xs text-slate-500">Upload Excel dengan kolom <b>Nama Pelanggaran</b> dan <b>Poin</b>. Upload baru mengganti daftar lama.</p><input id="plf" type="file" accept=".xlsx,.xls,.csv" class="inp"><div class="flex flex-wrap gap-2"><button class="btn" onclick="plImport()">Upload daftar</button><button class="btn2" onclick="plContoh()">Unduh contoh Excel</button></div>${PL.map(p=>`<div class="flex justify-between gap-2 text-sm"><span>${esc(p.nama)}</span><b>${p.poin}</b></div>`).join("")}</div></details>`:"";
-window.plContoh=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["Nama Pelanggaran","Poin"],["Terlambat masuk",5],["Tidak memakai seragam lengkap",10]]),"Pelanggaran");XLSX.writeFile(wb,"Contoh_Poin_Pelanggaran.xlsx")};
-window.plImport=async()=>{const f=$("plf").files[0];if(!f)return alert("Pilih file.");
-  try{const wb=XLSX.read(await f.arrayBuffer()),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""});
-  const cP=h=>h.findIndex(c=>/po(i)?n|point|skor|bobot/i.test(c)),cN=h=>h.findIndex(c=>/pelanggaran|nama|jenis|uraian/i.test(c)&&!/po(i)?n|point|skor|bobot/i.test(c));
-  const i=a.findIndex(h=>cP(h.map(String))>=0&&cN(h.map(String))>=0);if(i<0)return alert("Kolom 'Nama Pelanggaran' dan 'Poin' tidak ditemukan.");
-  const h=a[i].map(String),n=cN(h),p=cP(h);
-  const daftar=a.slice(i+1).map(r=>({nama:String(r[n]).trim(),poin:parseFloat(r[p])})).filter(x=>x.nama&&!isNaN(x.poin));
-  if(!daftar.length)return alert("Tidak ada baris yang berisi nama dan poin.");
-  await setDoc(doc(db,"pengaturan","poinPelanggaran"),{daftar,file:f.name,waktu:new Date().toISOString()});
-  alert(daftar.length+" pelanggaran tersimpan.");go("Pelanggaran")}catch(e){alert("Gagal upload ("+(e.code||e.message)+")")}};
-window.plPilih=i=>{const p=PL[i];if(p){$("pk").value=p.nama;$("pn").value=p.poin}};
-
 // ============ SISWA ============
 const S={
 Beranda:async()=>{
   const [pel,pr,ab]=await Promise.all([all("pelanggaran"),all("prestasi"),getDocs(query(collection(db,"absensi"),where("nisn","==",me.nisn))).then(r=>r.docs.map(d=>d.data()))]);
   await kalLoad();HI.jd=await getJD();setTimeout(()=>{sjStart(ab);kalStart()},0);
-  await plLoad();
   const mine=a=>a.filter(x=>x.nisn===me.nisn);
   const cnt=v=>mine(ab).filter(x=>x.status===v).length;
   if(fsMe===null)fsMe=await fsGet(me.nisn);
@@ -872,18 +854,17 @@ Beranda:async()=>{
   <section class="grid grid-cols-3 gap-3 mt-4">${[["Jadwal","📅"],["Nilai","📝"],["Pembayaran","💳"]].map(([t,i])=>`<button class="tile" onclick="go('${t}')"><span class="text-3xl">${i}</span><span class="text-sm font-bold">${t}</span></button>`).join("")}</section>
   <section class="mt-3"><button class="card w-full flex items-center gap-3 text-left" onclick="go('Izin')"><span class="text-3xl">📝</span><span><b class="block">Izin / Sakit</b><span class="text-xs text-slate-500">Ajukan izin dan lihat keputusan admin</span></span></button></section>
   <section class="mt-3"><button class="card w-full flex items-center gap-3 text-left" style="border-color:var(--g)" onclick="go('Bayar')"><span class="text-3xl">💸</span><span><b class="block">Bayar</b><span class="text-xs text-slate-500">Bayar lewat QRIS dan kirim bukti transfer</span></span></button></section>
+  ${kalWrap()}
   <div id="hiBox">${hiHtml([],ab)}</div>
   <section class="mt-4"><h2 class="font-extrabold text-sm mb-2">Kehadiran saya</h2><div class="grid grid-cols-4 gap-2">${[["H","Hadir","#16a34a"],["S","Sakit","#2563eb"],["I","Izin","#d97706"],["A","Alpha","#e11d48"]].map(([v,l,c])=>`<${v==="A"?'button type="button" onclick="alphaInfo()"':"div"} class="card text-center"><div class="text-2xl font-extrabold" style="color:${c}"${v==="A"?' id="cntA"':""}>${cnt(v)}</div><div class="text-xs text-slate-500">${l}${v==="A"?" ›":""}</div></${v==="A"?"button":"div"}>`).join("")}</div></section>
   <section class="grid grid-cols-2 gap-3 mt-4">
-   <button class="card text-center" onclick="go('Pelanggaran')"><div class="text-3xl font-extrabold text-amber-600">${poinTotal(mine(pel))}</div><div class="text-xs text-slate-500">Poin pelanggaran (${mine(pel).length} kasus)</div><div class="text-[10px] text-slate-400 mt-1">Lihat semua ›</div></button>
+   <button class="card text-center" onclick="go('Pelanggaran')"><div class="text-3xl font-extrabold text-amber-600">${mine(pel).length}</div><div class="text-xs text-slate-500">Pelanggaran</div><div class="text-[10px] text-slate-400 mt-1">Lihat semua ›</div></button>
    <button class="card text-center" onclick="go('Prestasi')"><div class="text-3xl font-extrabold" style="color:var(--g)">${mine(pr).length}</div><div class="text-xs text-slate-500">Prestasi</div><div class="text-[10px] text-slate-400 mt-1">Lihat semua ›</div></button></section>
   <section class="mt-4"><button class="card w-full flex items-center gap-3 text-left" onclick="go('LayananMandiri')"><span class="text-3xl">🙋</span><span><b class="block">Layanan Mandiri</b><span class="text-xs text-slate-500">Aduan guru, konseling, dan laporan bullying</span></span></button></section>
   <section class="mt-3"><button class="card w-full flex items-center gap-3 text-left" onclick="go('Chat')"><span class="text-3xl">💬</span><span><b class="block">Grup Chat</b><span class="text-xs text-slate-500">Ngobrol dengan teman sekelas dan guru</span></span><span class="ml-auto text-slate-400">›</span></button></section>
-  <section class="mt-3"><button class="card w-full flex items-center gap-3 text-left" onclick="go('KartuID')"><span class="text-3xl">🪪</span><span><b class="block">Kartu ID &amp; QR Code</b><span class="text-xs text-slate-500">Lihat dan download ID card Anda</span></span><span class="ml-auto text-slate-400">›</span></button></section>
-  ${kalWrap()}`;
+  <section class="mt-3"><button class="card w-full flex items-center gap-3 text-left" onclick="go('KartuID')"><span class="text-3xl">🪪</span><span><b class="block">Kartu ID &amp; QR Code</b><span class="text-xs text-slate-500">Lihat dan download ID card Anda</span></span><span class="ml-auto text-slate-400">›</span></button></section>`;
 },
-Pelanggaran:async()=>{await plLoad();const m=(await all("pelanggaran")).filter(x=>x.nisn===me.nisn).sort((a,b)=>b.waktu>a.waktu?1:-1),run={};let n=0;[...m].reverse().forEach(x=>run[x.id]=n+=poinOf(x));
-  return `<h2 class="font-extrabold mb-2">Semua Pelanggaran</h2><div class="card text-center mb-3"><div class="text-4xl font-extrabold text-amber-600">${n}</div><div class="text-xs text-slate-500">Total poin pelanggaran</div></div>`+dfList("spel",m,{dateOf:x=>x.waktu,empty:"Tidak ada catatan pelanggaran.",render:x=>`<div class="card mb-2" style="border-left:4px solid #e11d48">⚠️ <b>${esc(x.ket)}</b><div class="text-sm font-bold text-amber-600">+${poinOf(x)} poin, total menjadi ${run[x.id]}</div><div class="text-xs text-slate-500">${esc(x.waktu)}</div></div>`})},
+Pelanggaran:async()=>`<h2 class="font-extrabold mb-2">Semua Pelanggaran</h2>`+dfList("spel",(await all("pelanggaran")).filter(x=>x.nisn===me.nisn).sort((a,b)=>b.waktu>a.waktu?1:-1),{dateOf:x=>x.waktu,empty:"Tidak ada catatan pelanggaran.",render:x=>`<div class="card mb-2" style="border-left:4px solid #e11d48">⚠️ <b>${esc(x.ket)}</b><div class="text-xs text-slate-500">${esc(x.waktu)}</div></div>`}),
 Prestasi:async()=>`<h2 class="font-extrabold mb-2">Semua Prestasi</h2>`+dfList("spre",(await all("prestasi")).filter(x=>x.nisn===me.nisn).sort((a,b)=>String(b.tgl)>String(a.tgl)?1:-1),{dateOf:x=>x.tgl,empty:"Belum ada prestasi.",render:x=>`<div class="card mb-2" style="border-left:4px solid var(--gold)">🏆 <b>${esc(x.judul)}</b><div class="text-xs text-slate-500">${esc(x.tgl)} - ${esc(x.ket)}</div></div>`}),
 Jadwal:async()=>{JD=await getJD();const k=JD.kelas.find(x=>x.id===kelasNorm(me.kelas));SJ={kelas:k?k.id:"",hari:todayHari(JD),found:!!k};return `<div id="sj">${studentJ()}</div>`},
 Notifikasi:async()=>{
@@ -1004,7 +985,7 @@ let SQ={kelas:"",q:"",by:"kelas",dir:1};
 const siswaTable=()=>{const q=key(SQ.q),a=siswa.filter(x=>(!SQ.kelas||x.kelas===SQ.kelas)&&(!q||key(x.nama+x.nisn).includes(q))).sort((x,y)=>cmp(x,y,SQ.by,SQ.dir));
   const h=(by,l)=>`<th class="text-left p-3 cursor-pointer select-none" onclick="sortSiswa('${by}')">${l}${arrow(SQ,by)}</th>`;
   return TBL(`<th class="text-left p-3">No</th>${h("nama","Nama")}${h("nisn","NISN")}${h("kelas","Kelas")}${h("tglLahir","Tgl Lahir")}${h("tempatLahir","Tempat Lahir")}${h("jk","JK")}${h("status","Status")}<th class="text-left p-3">Sandi</th><th class="p-3">Aksi</th>`,
-   a.length?a.map((x,i)=>`<tr class="border-t"><td class="p-3">${i+1}</td><td class="p-3 font-semibold">${esc(x.nama)}</td><td class="p-3 font-mono">${esc(x.nisn)}</td><td class="p-3">${esc(x.kelas)}</td><td class="p-3">${fmtTgl(x.tglLahir)}</td><td class="p-3">${esc(x.tempatLahir||"-")}</td><td class="p-3">${esc(x.jk||"-")}</td><td class="p-3">${esc(x.status||"-")}</td><td class="p-3">${sandiBtn("siswa",x.id,x.tgl)}</td><td class="p-3"><button class="btn2" onclick="editSiswa('${x.id}')">Edit</button> <button class="btn2" onclick="hapus('siswa','${x.id}','Siswa')">Hapus</button></td></tr>`).join(""):`<tr><td colspan="10" class="p-4 text-slate-500">Tidak ada data.</td></tr>`,
+   a.length?a.map((x,i)=>`<tr class="border-t"><td class="p-3">${i+1}</td><td class="p-3 font-semibold">${esc(x.nama)}</td><td class="p-3 font-mono">${esc(x.nisn)}</td><td class="p-3">${esc(x.kelas)}</td><td class="p-3">${fmtTgl(x.tglLahir)}</td><td class="p-3">${esc(x.tempatLahir||"-")}</td><td class="p-3">${esc(x.jk||"-")}</td><td class="p-3">${esc(x.status||"-")}</td><td class="p-3">${sandiBtn("siswa",x.id,x.tgl)}</td><td class="p-3">${me.dev?`<button class="btn" onclick="masukSiswa('${x.id}')">Akun</button> `:""}<button class="btn2" onclick="editSiswa('${x.id}')">Edit</button> <button class="btn2" onclick="hapus('siswa','${x.id}','Siswa')">Hapus</button></td></tr>`).join(""):`<tr><td colspan="10" class="p-4 text-slate-500">Tidak ada data.</td></tr>`,
    `${a.length} dari ${siswa.length} siswa. Klik judul kolom untuk mengurutkan.`)};
 window.filterSiswa=()=>{SQ.q=$("sq").value;SQ.kelas=$("sk").value;$("stbl").innerHTML=siswaTable()};
 window.sortSiswa=by=>{SQ.dir=SQ.by===by?-SQ.dir:1;SQ.by=by;$("stbl").innerHTML=siswaTable()};
@@ -1139,8 +1120,8 @@ Siswa:async()=>{SQ={kelas:"",q:"",by:"kelas",dir:1};
  <button class="btn mb-3" onclick="tambahSiswa()">+ Tambah siswa</button>${isGuruRole()?"":` <button class="btn btn2 mb-3" onclick="eksporAkunSiswa()">⬇ Ekspor akun (Excel)</button>`}
  <div class="grid grid-cols-2 gap-2 mb-3"><input id="sq" class="inp" placeholder="🔍 Cari nama / NISN" oninput="filterSiswa()"><select id="sk" class="inp" onchange="filterSiswa()"><option value="">Semua kelas</option>${kelasList().map(k=>`<option>${esc(k)}</option>`).join("")}</select></div>
  <div id="stbl">${siswaTable()}</div>`},
-Pelanggaran:async()=>{const p=(await all("pelanggaran")).sort((a,b)=>b.waktu>a.waktu?1:-1);PELV=p;EDIT=null;await plLoad();const tot={};p.forEach(x=>tot[x.nisn]=(tot[x.nisn]||0)+poinOf(x));
- return plBox()+`<div class="card space-y-2 mb-4"><h2 id="pht" class="font-extrabold">Input pelanggaran</h2>${sel("ps")}<select class="inp" onchange="plPilih(this.value)"><option value="">Pilih dari daftar pelanggaran</option>${PL.map((x,i)=>`<option value="${i}">${esc(x.nama)} (${x.poin} poin)</option>`).join("")}</select><input id="pk" class="inp" placeholder="Keterangan pelanggaran"><input id="pn" type="number" min="0" class="inp" placeholder="Poin"><input id="pw" type="datetime-local" class="inp" value="${nowLocal()}"><div class="flex gap-2"><button id="pbtn" class="btn" onclick="addPel()">Simpan</button><button id="pcb" class="btn2 hidden" onclick="go('Pelanggaran')">Batal</button></div></div>`+dfList("apel",p,{dateOf:x=>x.waktu,empty:"Belum ada pelanggaran.",render:x=>`<div class="card mb-2 flex justify-between gap-2"><div><b>${esc(x.nama)}</b> (${esc(x.kelas)}) <span class="pill">${poinOf(x)} poin, total ${tot[x.nisn]}</span><div class="text-sm">${esc(x.ket)}</div><div class="text-xs text-slate-500">${esc(x.waktu)}</div></div><div class="flex flex-col gap-1"><button class="btn2" onclick="editPel('${x.id}')">Edit</button><button class="btn2" onclick="hapus('pelanggaran','${x.id}','Pelanggaran')">Hapus</button></div></div>`})},
+Pelanggaran:async()=>{const p=(await all("pelanggaran")).sort((a,b)=>b.waktu>a.waktu?1:-1);PELV=p;EDIT=null;
+ return `<div class="card space-y-2 mb-4"><h2 id="pht" class="font-extrabold">Input pelanggaran</h2>${sel("ps")}<input id="pk" class="inp" placeholder="Keterangan pelanggaran"><input id="pw" type="datetime-local" class="inp" value="${nowLocal()}"><div class="flex gap-2"><button id="pbtn" class="btn" onclick="addPel()">Simpan</button><button id="pcb" class="btn2 hidden" onclick="go('Pelanggaran')">Batal</button></div></div>`+dfList("apel",p,{dateOf:x=>x.waktu,empty:"Belum ada pelanggaran.",render:x=>`<div class="card mb-2 flex justify-between gap-2"><div><b>${esc(x.nama)}</b> (${esc(x.kelas)})<div class="text-sm">${esc(x.ket)}</div><div class="text-xs text-slate-500">${esc(x.waktu)}</div></div><div class="flex flex-col gap-1"><button class="btn2" onclick="editPel('${x.id}')">Edit</button><button class="btn2" onclick="hapus('pelanggaran','${x.id}','Pelanggaran')">Hapus</button></div></div>`})},
 Prestasi:async()=>{const p=await all("prestasi");PRV=p;EDIT=null;
  return `<div class="card space-y-2 mb-4"><h2 id="pht" class="font-extrabold">Input prestasi</h2>${sel("ps")}<input id="pj" class="inp" placeholder="Nama prestasi"><input id="pk" class="inp" placeholder="Keterangan (juara, tingkat)"><input id="pt" type="date" class="inp" value="${today()}"><div class="flex gap-2"><button id="pbtn" class="btn" onclick="addPrestasi()">Simpan</button><button id="pcb" class="btn2 hidden" onclick="go('Prestasi')">Batal</button></div></div>`+dfList("apre",[...p].sort((a,b)=>String(b.tgl)>String(a.tgl)?1:-1),{dateOf:x=>x.tgl,empty:"Belum ada prestasi.",render:x=>`<div class="card mb-2 flex justify-between gap-2"><div>🏆 <b>${esc(x.judul)}</b> - ${esc(x.nama)}<div class="text-xs text-slate-500">${esc(x.tgl)} - ${esc(x.ket)}</div></div><div class="flex flex-col gap-1"><button class="btn2" onclick="editPrestasi('${x.id}')">Edit</button><button class="btn2" onclick="hapus('prestasi','${x.id}','Prestasi')">Hapus</button></div></div>`})},
 Absensi:async()=>{const k=[...new Set(siswa.map(x=>x.kelas))].sort();
@@ -1166,13 +1147,12 @@ window.hapus=async(c,id,t)=>{let n="data ini";if(c==="siswa"){const x=siswa.find
 const pickSiswa=nisn=>{$("psq").value="";cariSiswa("ps");$("ps").value=nisn;return $("ps").value===nisn};
 const modeEdit=t=>{$("pht").textContent=t;$("pbtn").textContent="Simpan perubahan";$("pcb").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
 window.editPel=id=>{const x=PELV.find(v=>v.id===id);if(!x)return;if(!pickSiswa(x.nisn))return alert("Siswa ini sudah tidak ada di data siswa.");
-  $("pk").value=x.ket||"";$("pn").value=poinOf(x);$("pw").value=String(x.waktu||"").replace(" ","T");EDIT=id;modeEdit("Edit pelanggaran")};
+  $("pk").value=x.ket||"";$("pw").value=String(x.waktu||"").replace(" ","T");EDIT=id;modeEdit("Edit pelanggaran")};
 window.editPrestasi=id=>{const x=PRV.find(v=>v.id===id);if(!x)return;if(!pickSiswa(x.nisn))return alert("Siswa ini sudah tidak ada di data siswa.");
   $("pj").value=x.judul||"";$("pk").value=x.ket||"";$("pt").value=x.tgl||"";EDIT=id;modeEdit("Edit prestasi")};
 window.addPel=async()=>{const s=sw($("ps").value);if(!s.nisn)return alert("Pilih siswa dulu.");if(!$("pk").value.trim()||!$("pw").value)return alert("Lengkapi keterangan dan waktu.");
-  const d={nisn:s.nisn,nama:s.nama,kelas:s.kelas,ket:$("pk").value.trim(),poin:Number($("pn").value)||0,waktu:$("pw").value.replace("T"," ")};
+  const d={nisn:s.nisn,nama:s.nama,kelas:s.kelas,ket:$("pk").value.trim(),waktu:$("pw").value.replace("T"," ")};
   try{if(EDIT)await updateDoc(doc(db,"pelanggaran",EDIT),d);else await addDoc(collection(db,"pelanggaran"),d)}catch(e){return alert("Gagal menyimpan ("+(e.code||e.message)+")")}
-  alert("Tersimpan. Total poin "+s.nama+": "+(poinTotal(PELV.filter(x=>x.nisn===s.nisn&&x.id!==EDIT))+d.poin));
   EDIT=null;go("Pelanggaran")};
 window.addPrestasi=async()=>{const s=sw($("ps").value);if(!s.nisn)return alert("Pilih siswa dulu.");if(!$("pj").value.trim())return alert("Isi nama prestasi.");
   const d={nisn:s.nisn,nama:s.nama,kelas:s.kelas,judul:$("pj").value.trim(),ket:$("pk").value.trim(),tgl:$("pt").value};
@@ -1628,15 +1608,15 @@ window.exportRekap=()=>{if(isGuruRole())return alert("Fitur download rekapitulas
 
 // ============ KALENDER KEGIATAN (diisi admin/developer, tampil di beranda guru & siswa) ============
 // Disimpan di koleksi "kegiatan" (koleksi yang sudah dipakai aplikasi) dengan penanda kal:true.
-const KAL_JENIS={Ujian:"#ef4444",Rapat:"#f59e0b",Keagamaan:"#16a34a",Lomba:"#8b5cf6",Libur:"#ec4899",Nasional:"#0891b2",Lainnya:"#2563eb"};
+const KAL_JENIS={Ujian:"#ef4444",Rapat:"#f59e0b",Keagamaan:"#16a34a",Lomba:"#8b5cf6",Libur:"#ec4899",Lainnya:"#2563eb"};
 const BULAN_ID=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const kPad=n=>String(n).padStart(2,"0");
-const KAL={y:new Date().getFullYear(),m:new Date().getMonth(),sel:today(),items:[],form:false,edit:"",nas:[],draft:null,ay:2027,open:(()=>{try{return localStorage.getItem("kalOpen")!=="0"}catch(e){return true}})()};
+const KAL={y:new Date().getFullYear(),m:new Date().getMonth(),sel:today(),items:[],form:false,edit:""};
 const kalCanEdit=()=>isAdmin&&!isGuruRole();
 const kalMap=docs=>docs.filter(d=>d.data().kal).map(d=>{const x=d.data();return {id:d.id,judul:x.judul||x.nama||"",tgl:x.tgl||"",tglAkhir:x.tglAkhir||"",jenis:x.jenis||"Lainnya",ket:x.ket||""}}).filter(x=>x.tgl);
-const kalLoad=async()=>{try{const d=await getDoc(doc(db,"pengaturan","kalNasional"));KAL.nas=d.exists()?d.data().pilih||[]:[]}catch(e){console.error(e)}try{KAL.items=kalMap((await getDocs(collection(db,"kegiatan"))).docs)}catch(e){console.error("Kalender:",e);KAL.items=[]}};
+const kalLoad=async()=>{try{KAL.items=kalMap((await getDocs(collection(db,"kegiatan"))).docs)}catch(e){console.error("Kalender:",e);KAL.items=[]}};
 const kgAll=async()=>(await all("kegiatan")).filter(x=>!x.kal);
-window.kalStart=()=>{try{const u=onSnapshot(collection(db,"kegiatan"),s=>{KAL.items=kalMap(s.docs);kalDraw()},e=>console.error("Kalender live:",e));window.__sj=(window.__sj||[]).concat([u,onSnapshot(doc(db,"pengaturan","kalNasional"),d=>{KAL.nas=d.exists()?d.data().pilih||[]:[];kalDraw()},e=>console.error(e))])}catch(e){console.error(e)}};
+window.kalStart=()=>{try{const u=onSnapshot(collection(db,"kegiatan"),s=>{KAL.items=kalMap(s.docs);kalDraw()},e=>console.error("Kalender live:",e));window.__sj=(window.__sj||[]).concat([u])}catch(e){console.error(e)}};
 const kalOn=(e,t)=>t>=e.tgl&&t<=(e.tglAkhir||e.tgl);
 const kalRange=e=>tglTxt(e.tgl)+(e.tglAkhir&&e.tglAkhir!==e.tgl?" – "+tglTxt(e.tglAkhir):"");
 const kalEv=e=>`<div class="kal-ev"><span class="kal-bar" style="background:${KAL_JENIS[e.jenis]||"#2563eb"}"></span><div class="flex-1 min-w-0"><div class="flex flex-wrap items-center gap-2"><b class="text-sm">${esc(e.judul)}</b><span class="pill" style="background:${KAL_JENIS[e.jenis]||"#2563eb"}22;color:${KAL_JENIS[e.jenis]||"#2563eb"}">${esc(e.jenis||"Lainnya")}</span></div><div class="text-xs text-slate-500 mt-0.5">${kalRange(e)}</div>${e.ket?`<div class="text-xs mt-1" style="white-space:pre-line">${esc(e.ket)}</div>`:""}</div>${kalCanEdit()&&!e.nas?`<div class="flex flex-col gap-1"><button class="btn2" onclick="kalForm('${e.id}')">Ubah</button><button class="btn2" style="color:#be123c" onclick="kalHapus('${e.id}')">Hapus</button></div>`:""}</div>`;
@@ -1647,43 +1627,26 @@ const kalFormHtml=()=>{const e=KAL.items.find(x=>x.id===KAL.edit)||{tgl:KAL.sel,
   <select id="kfK" class="inp">${Object.keys(KAL_JENIS).map(k=>`<option${k===(e.jenis||"Lainnya")?" selected":""}>${k}</option>`).join("")}</select>
   <textarea id="kfD" class="inp" rows="2" placeholder="Keterangan (opsional)">${esc(e.ket||"")}</textarea>
   <div class="flex gap-2"><button class="btn" onclick="kalSimpan()">Simpan</button><button class="btn2" onclick="kalBatal()">Batal</button></div></div>`};
-const NAS_L={2026:"01-01 Tahun Baru Masehi|01-16 Isra Mikraj|02-16 *Imlek|02-17 Tahun Baru Imlek|03-18 *Nyepi|03-19 Hari Suci Nyepi|03-20 *Idulfitri|03-21 Idulfitri 1447 H|03-22 Idulfitri 1447 H|03-23 *Idulfitri|03-24 *Idulfitri|04-03 Wafat Yesus Kristus|04-05 Paskah|05-01 Hari Buruh|05-14 Kenaikan Yesus Kristus|05-15 *Kenaikan Yesus Kristus|05-27 Iduladha 1447 H|05-28 *Iduladha|05-31 Waisak|06-01 Hari Lahir Pancasila|06-16 Tahun Baru Islam 1448 H|08-17 Proklamasi Kemerdekaan|08-25 Maulid Nabi|12-24 *Natal|12-25 Natal",2027:"01-01 Tahun Baru Masehi|01-05 Isra Mikraj|02-05 *Imlek|02-06 Tahun Baru Imlek|03-08 Hari Suci Nyepi|03-09 *Idulfitri|03-10 Idulfitri 1448 H|03-11 Idulfitri 1448 H|03-12 *Idulfitri|03-15 *Idulfitri|03-25 *Wafat Yesus Kristus|03-26 Wafat Yesus Kristus|03-28 Paskah|05-01 Hari Buruh|05-06 Kenaikan Yesus Kristus|05-17 Iduladha 1448 H|05-18 *Iduladha|05-19 *Waisak|05-20 Waisak|06-01 Hari Lahir Pancasila|06-06 Tahun Baru Islam 1449 H|08-15 Maulid Nabi|08-17 Proklamasi Kemerdekaan|12-24 *Natal|12-25 Natal|12-26 Isra Mikraj",2028:"01-01 Tahun Baru Masehi|01-26 ~Tahun Baru Imlek|02-27 ~Idulfitri 1449 H|02-28 ~Idulfitri 1449 H|03-26 ~Hari Suci Nyepi|04-14 Wafat Yesus Kristus|04-16 Paskah|05-01 Hari Buruh|05-05 ~Iduladha 1449 H|05-09 ~Waisak|05-25 Kenaikan Yesus Kristus|05-25 ~Tahun Baru Islam 1450 H|06-01 Hari Lahir Pancasila|08-03 ~Maulid Nabi|08-17 Proklamasi Kemerdekaan|12-14 ~Isra Mikraj|12-25 Natal"};
-const NAS_P="01-03 Hari Amal Bakti Kemenag|04-21 Hari Kartini|05-02 Hari Pendidikan Nasional|05-20 Hari Kebangkitan Nasional|10-01 Hari Kesaktian Pancasila|10-22 Hari Santri|10-28 Hari Sumpah Pemuda|11-10 Hari Pahlawan|11-25 Hari Guru Nasional|12-22 Hari Ibu";
-const NASIONAL=Object.entries(NAS_L).flatMap(([y,v])=>[[v,"Libur"],[NAS_P,"Nasional"]].flatMap(([l,j])=>l.split("|").map(r=>{const tgl=y+"-"+r.slice(0,5),n=r.slice(6),c=n[0]==="*",k=n[0]==="~",judul=c?"Cuti bersama "+n.slice(1):k?n.slice(1)+" (perkiraan)":n;return{id:tgl+" "+judul,tgl,tglAkhir:"",judul,jenis:j,ket:"",nas:true}}))).sort((a,b)=>a.tgl>b.tgl?1:-1);
-const kalAll=()=>KAL.items.concat(NASIONAL.filter(e=>KAL.nas.includes(e.id)));
-const kalNasRef=()=>doc(db,"pengaturan","kalNasional");
-window.kalToggle=()=>{KAL.open=!KAL.open;KAL.y=+KAL.sel.slice(0,4);KAL.m=+KAL.sel.slice(5,7)-1;try{localStorage.setItem("kalOpen",KAL.open?"1":"0")}catch(e){}kalDraw()};
-window.kalAtur=()=>{KAL.draft=KAL.draft?null:new Set(KAL.nas);KAL.ay=Math.min(2028,Math.max(2026,KAL.y));KAL.open=true;kalDraw()};
-window.kalTahun=y=>{KAL.ay=+y;kalDraw()};
-window.kalCek=(i,on)=>{KAL.draft[on?"add":"delete"](NASIONAL[i].id)};
-window.kalCekSemua=on=>{NASIONAL.forEach((e,i)=>{if(e.tgl.startsWith(String(KAL.ay)))kalCek(i,on)});kalDraw()};
-window.kalNasSimpan=async()=>{const pilih=[...KAL.draft];try{await setDoc(kalNasRef(),{pilih})}catch(e){return alert("Gagal menyimpan ("+(e.code||e.message)+")")}KAL.nas=pilih;KAL.draft=null;kalDraw();alert("Kalender nasional tersimpan.")};
-const kalAturHtml=()=>`<div class="card mt-3 space-y-2"><b class="text-sm">Agenda kalender nasional</b><select class="inp" onchange="kalTahun(this.value)">${[2026,2027,2028].map(y=>`<option${y===KAL.ay?" selected":""}>${y}</option>`).join("")}</select>${KAL.ay===2028?`<p class="text-xs text-amber-600">SKB 2028 belum saya temukan. Cek ulang tanggal bertanda (perkiraan); cuti bersama belum dimasukkan.</p>`:""}
-  <div class="flex gap-2"><button class="btn2" onclick="kalCekSemua(true)">Centang semua</button><button class="btn2" onclick="kalCekSemua(false)">Kosongkan</button></div>
-  <div style="max-height:18rem;overflow:auto">${NASIONAL.map((e,i)=>e.tgl.startsWith(String(KAL.ay))?`<label class="flex gap-2 items-start text-sm py-1"><input type="checkbox" ${KAL.draft.has(e.id)?"checked":""} onchange="kalCek(${i},this.checked)"><span>${tglTxt(e.tgl)}: ${esc(e.judul)}</span></label>`:"").join("")}</div>
-  <div class="flex gap-2"><button class="btn" onclick="kalNasSimpan()">Simpan pilihan</button><button class="btn2" onclick="kalAtur()">Batal</button></div></div>`;
 const kalHtml=()=>{
   const {y,m}=KAL,start=(new Date(y,m,1).getDay()+6)%7,jml=new Date(y,m+1,0).getDate(),t=today(),ym=y+"-"+kPad(m+1);
-  const cell=(D)=>{const ds=D.getFullYear()+"-"+kPad(D.getMonth()+1)+"-"+kPad(D.getDate()),ev=kalAll().filter(e=>kalOn(e,ds)),on=ds===KAL.sel;
-    return `<button class="kal-c${ds===t?" today":""}${on?" sel":""}" style="${(D.getDay()===0||ev.some(e=>e.nas&&e.jenis==="Libur"))&&!on?"color:#e11d48":""}" onclick="kalPilih('${ds}')">${D.getDate()}<span class="kal-dots">${ev.slice(0,3).map(e=>`<i style="background:${on?"#fff":KAL_JENIS[e.jenis]||"#2563eb"}"></i>`).join("")}</span></button>`};
-  let cells="";
-  if(KAL.open){for(let i=0;i<start;i++)cells+="<div></div>";for(let d=1;d<=jml;d++)cells+=cell(new Date(y,m,d))}
-  else{const S0=new Date(KAL.sel+"T00:00");S0.setDate(S0.getDate()-(S0.getDay()+6)%7);for(let i=0;i<7;i++){const D=new Date(S0);D.setDate(S0.getDate()+i);cells+=cell(D)}}
+  let cells="";for(let i=0;i<start;i++)cells+="<div></div>";
+  for(let d=1;d<=jml;d++){const ds=ym+"-"+kPad(d),ev=kalAll().filter(e=>kalOn(e,ds)),minggu=new Date(y,m,d).getDay()===0;
+    cells+=`<button class="kal-c${ds===t?" today":""}${ds===KAL.sel?" sel":""}" style="${minggu&&ds!==KAL.sel?"color:#e11d48":""}" onclick="kalPilih('${ds}')">${d}<span class="kal-dots">${ev.slice(0,3).map(e=>`<i style="background:${ds===KAL.sel?"#fff":(KAL_JENIS[e.jenis]||"#2563eb")}"></i>`).join("")}</span></button>`}
   const selEv=kalAll().filter(e=>kalOn(e,KAL.sel)),bln=kalAll().filter(e=>e.tgl<=ym+"-31"&&(e.tglAkhir||e.tgl)>=ym+"-01").sort((a,b)=>a.tgl>b.tgl?1:-1);
-  return `<section class="card mt-4"><div class="flex items-center justify-between flex-wrap gap-2 mb-3"><h2 class="font-extrabold text-sm">📅 Kalender Kegiatan</h2>${kalCanEdit()?`<button class="btn" onclick="kalForm()">＋ Tambah kegiatan</button>`:""}${kalCanEdit()?`<button class="btn2" onclick="kalAtur()">⚙️ Kalender nasional</button>`:""}</div>
+  if(!isAdmin&&!KW){const n=new Date(),w=[...Array(7)].map((_,i)=>{const d=new Date(n);d.setDate(n.getDate()-(n.getDay()+6)%7+i);return d.toLocaleDateString("sv")});
+    return `<section class="card mt-4"><h2 class="font-extrabold text-sm mb-2">📅 Kalender minggu ini</h2><div class="kal-grid">${w.map((d,i)=>`<div class="kal-h">${["Sen","Sel","Rab","Kam","Jum","Sab","Min"][i]}</div>`).join("")}${w.map(d=>`<div class="kal-c${d===t?" today":""}">${+d.slice(8)}<span class="kal-dots">${kalAll().some(e=>kalOn(e,d))?'<i style="background:#2563eb"></i>':""}</span></div>`).join("")}</div>${kalAll().filter(e=>w.some(d=>kalOn(e,d))).map(kalEv).join("")}<button class="btn2 w-full mt-2" onclick="kalLebar()" aria-label="Buka kalender penuh">▼</button></section>`}
+  return `<section class="card mt-4">${isAdmin?"":`<button class="btn2 w-full mb-2" onclick="kalLebar()">▲ Tutup kalender</button>`}<div class="flex items-center justify-between gap-2 mb-3"><h2 class="font-extrabold text-sm">📅 Kalender Kegiatan</h2>${kalCanEdit()?`<button class="btn" onclick="kalForm()">＋ Tambah kegiatan</button>`:""}</div>
   <div class="flex items-center justify-between mb-2"><button class="btn2" onclick="kalNav(-1)" aria-label="Bulan sebelumnya">‹</button><button class="font-extrabold" onclick="kalToday()" title="Ke hari ini">${BULAN_ID[m]} ${y}</button><button class="btn2" onclick="kalNav(1)" aria-label="Bulan berikutnya">›</button></div>
   <div class="kal-grid">${["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map((h,i)=>`<div class="kal-h" style="${i===6?"color:#e11d48":""}">${h}</div>`).join("")}${cells}</div>
-  ${KAL.open?`<div class="flex flex-wrap gap-x-3 gap-y-1 mt-3">${Object.entries(KAL_JENIS).map(([k,c])=>`<span class="text-[11px] text-slate-500"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c}"></span> ${k}</span>`).join("")}</div>`:""}
+  <div class="flex flex-wrap gap-x-3 gap-y-1 mt-3">${Object.entries(KAL_JENIS).map(([k,c])=>`<span class="text-[11px] text-slate-500"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c}"></span> ${k}</span>`).join("")}</div>
   ${KAL.form&&kalCanEdit()?kalFormHtml():""}
-  ${KAL.draft&&kalCanEdit()?kalAturHtml():""}
-  ${KAL.open||selEv.length?`<h3 class="font-extrabold text-sm mt-4">${KAL.sel===t?"Hari ini":tglTxt(KAL.sel)}</h3>${selEv.length?selEv.map(kalEv).join(""):`<p class="text-sm text-slate-500 mt-1">Tidak ada kegiatan pada tanggal ini.</p>`}`:""}
-  ${KAL.open?`<h3 class="font-extrabold text-sm mt-4">Agenda ${BULAN_ID[m]}</h3>${bln.length?bln.map(kalEv).join(""):`<p class="text-sm text-slate-500 mt-1">Belum ada agenda bulan ini.</p>`}`:""}
-  <button type="button" class="w-full mt-2 py-1 text-2xl leading-none" onclick="kalToggle()" aria-expanded="${KAL.open}" aria-label="${KAL.open?"Tutup":"Buka"} kalender">${KAL.open?"⌃":"⌄"}</button></section>`};
+  <h3 class="font-extrabold text-sm mt-4">${KAL.sel===t?"Hari ini":tglTxt(KAL.sel)}</h3>${selEv.length?selEv.map(kalEv).join(""):`<p class="text-sm text-slate-500 mt-1">Tidak ada kegiatan pada tanggal ini.</p>`}
+  <h3 class="font-extrabold text-sm mt-4">Agenda ${BULAN_ID[m]}</h3>${bln.length?bln.map(kalEv).join(""):`<p class="text-sm text-slate-500 mt-1">Belum ada agenda bulan ini.</p>`}</section>`};
 const kalDraw=()=>{const b=$("kalBox");if(b)b.innerHTML=kalHtml()};
 const kalWrap=()=>`<div id="kalBox">${kalHtml()}</div>`;
-window.kalNav=d=>{if(!KAL.open){const D=new Date(KAL.sel+"T00:00");D.setDate(D.getDate()+d*7);KAL.y=D.getFullYear();KAL.m=D.getMonth();KAL.sel=KAL.y+"-"+kPad(KAL.m+1)+"-"+kPad(D.getDate());return kalDraw()}KAL.m+=d;if(KAL.m<0){KAL.m=11;KAL.y--}if(KAL.m>11){KAL.m=0;KAL.y++}kalDraw()};
+window.kalNav=d=>{KAL.m+=d;if(KAL.m<0){KAL.m=11;KAL.y--}if(KAL.m>11){KAL.m=0;KAL.y++}kalDraw()};
 window.kalToday=()=>{const n=new Date();KAL.y=n.getFullYear();KAL.m=n.getMonth();KAL.sel=today();kalDraw()};
-window.kalPilih=ds=>{KAL.sel=ds;KAL.y=+ds.slice(0,4);KAL.m=+ds.slice(5,7)-1;kalDraw()};
+window.kalPilih=ds=>{KAL.sel=ds;kalDraw()};
 window.kalForm=id=>{KAL.form=true;KAL.edit=id||"";kalDraw()};
 window.kalBatal=()=>{KAL.form=false;KAL.edit="";kalDraw()};
 window.kalSimpan=async()=>{
@@ -4145,7 +4108,71 @@ if(CEK){(async()=>{
 })()}
 
 // Login otomatis dari sesi tersimpan: HARUS paling akhir agar semua fungsi/const sudah siap
-if(saved&&!CEK){try{const s=JSON.parse(saved);$("u").value=s.u;$("p").value=s.p;AUTO_LOGIN=true;doLogin()}catch(e){try{localStorage.removeItem(LS_ME);sessionStorage.removeItem("me")}catch(e2){}}}
+
+// ===== TAMBAHAN: poin, kalender nasional, akun siswa, monitoring, evaluasi, rekap =====
+let PN={list:[]},KN={off:[]},KW=false,RS=[];
+const nas=(y,s)=>s.split(";").map(v=>{const [d,j,a]=v.split("|");return{id:"n"+y+d+j.slice(0,8),tgl:y+"-"+d,tglAkhir:a?y+"-"+a:"",judul:j,jenis:"Libur",ket:"",nas:1}});
+const TETAP=";05-02|Hari Pendidikan Nasional;05-20|Hari Kebangkitan Nasional;10-22|Hari Santri Nasional;10-28|Hari Sumpah Pemuda;11-10|Hari Pahlawan;11-25|Hari Guru Nasional";
+const NAS=[
+...nas(2026,"01-01|Tahun Baru Masehi;01-16|Isra Mikraj;02-16|Cuti Bersama Imlek;02-17|Tahun Baru Imlek;03-18|Cuti Bersama Nyepi;03-19|Hari Raya Nyepi;03-20|Cuti Bersama Idulfitri|03-24;03-21|Idulfitri 1447 H|03-22;04-03|Wafat Yesus Kristus;04-05|Paskah;05-01|Hari Buruh;05-14|Kenaikan Yesus Kristus;05-15|Cuti Bersama Kenaikan;05-27|Iduladha 1447 H;05-28|Cuti Bersama Iduladha;05-31|Waisak;06-01|Hari Lahir Pancasila;06-16|1 Muharam 1448 H;08-17|HUT Kemerdekaan RI;08-25|Maulid Nabi;12-24|Cuti Bersama Natal;12-25|Natal"+TETAP),
+...nas(2027,"01-01|Tahun Baru Masehi;01-05|Isra Mikraj;02-05|Cuti Bersama Imlek;02-06|Tahun Baru Imlek;03-08|Hari Raya Nyepi;03-09|Cuti Bersama Idulfitri;03-10|Idulfitri 1448 H|03-11;03-12|Cuti Bersama Idulfitri;03-15|Cuti Bersama Idulfitri;03-25|Cuti Bersama Wafat Yesus;03-26|Wafat Yesus Kristus;03-28|Paskah;05-01|Hari Buruh;05-06|Kenaikan Yesus Kristus;05-17|Iduladha 1448 H;05-18|Cuti Bersama Iduladha;05-19|Cuti Bersama Waisak;05-20|Waisak;06-01|Hari Lahir Pancasila;06-06|1 Muharam 1449 H;08-15|Maulid Nabi;08-17|HUT Kemerdekaan RI;12-24|Cuti Bersama Natal;12-25|Natal;12-26|Isra Mikraj"+TETAP),
+...nas(2028,"01-01|Tahun Baru Masehi;01-26|Imlek (perkiraan);02-27|Idulfitri (perkiraan)|02-28;03-26|Nyepi (perkiraan);04-14|Wafat Yesus Kristus;04-16|Paskah;05-01|Hari Buruh;05-05|Iduladha (perkiraan);05-09|Waisak (perkiraan);05-25|Kenaikan & 1 Muharam (perkiraan);06-01|Hari Lahir Pancasila;08-03|Maulid Nabi (perkiraan);08-17|HUT Kemerdekaan RI;12-14|Isra Mikraj (perkiraan);12-25|Natal"+TETAP)];
+const kalAll=()=>KAL.items.concat(NAS.filter(e=>!KN.off.includes(e.id)));
+const setting=async(k,d)=>{try{const s=await getDoc(doc(db,"pengaturan",k));return s.exists()?s.data():d}catch(e){return d}};
+const muat=async()=>{PN=await setting("poin",{list:[]});KN=await setting("kalnas",{off:[]})};
+const poinOf=k=>{const q=key(k),l=PN.list||[],x=l.find(a=>key(a.n)===q)||l.find(a=>q.includes(key(a.n)));return x?x.p:0};
+const pelSaya=async()=>(await all("pelanggaran")).filter(x=>x.nisn===me.nisn).sort((a,b)=>b.waktu>a.waktu?1:-1);
+const poinCard=a=>`<div class="card mb-3" style="border-left:5px solid #e11d48"><div class="text-sm">⚠️ Total poin pelanggaran</div><div class="text-3xl font-extrabold text-rose-600">${a.reduce((n,x)=>n+poinOf(x.ket),0)}</div><div class="text-xs text-slate-500">${a.length} pelanggaran tercatat</div></div>`;
+window.kalLebar=()=>{KW=!KW;kalDraw()};
+const oB=S.Beranda;S.Beranda=async()=>{await muat();KW=false;const h=await oB(),k=kalWrap();return h.replace(k,"")+poinCard(await pelSaya())+k};
+S.Pelanggaran=async()=>{await muat();const a=await pelSaya();return poinCard(a)+(a.map(x=>`<div class="card mb-2"><div class="flex justify-between gap-2"><b>${esc(x.ket)}</b><span class="pill bg-rose-100 text-rose-700">${poinOf(x.ket)} poin</span></div><div class="text-xs text-slate-500">${esc(x.waktu)}</div></div>`).join("")||empty("Tidak ada catatan pelanggaran."))};
+const oP=A.Pelanggaran;A.Pelanggaran=async()=>{await muat();const h=await oP();const tot={};PELV.forEach(x=>tot[x.nisn]=(tot[x.nisn]||0)+poinOf(x.ket));
+ setTimeout(()=>{const i=$("pk");if(!i)return;i.setAttribute("list","dlp");const t=()=>$("pinfo").textContent=i.value?"Poin: "+poinOf(i.value):"";i.addEventListener("input",t)});
+ return `<div class="card mb-3 space-y-2"><b>Daftar poin pelanggaran (${PN.list.length})</b><p class="text-xs text-slate-500">Excel 2 kolom: Nama Pelanggaran, Poin. Unggahan baru mengganti daftar lama.</p>${isGuruRole()?"":`<input type="file" accept=".xlsx,.xls,.csv" class="inp" onchange="upPoin(this)">`}<b id="pinfo" class="text-rose-600"></b><datalist id="dlp">${PN.list.map(a=>`<option value="${esc(a.n)}">${a.p} poin</option>`).join("")}</datalist><details><summary class="text-sm cursor-pointer">Total poin per siswa</summary>${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([n,p])=>`<div class="flex justify-between text-sm"><span>${esc((siswa.find(s=>s.nisn===n)||{}).nama||n)}</span><b>${p}</b></div>`).join("")}</details></div>`+h};
+window.upPoin=async f=>{try{const w=XLSX.read(await f.files[0].arrayBuffer()),r=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1});const list=r.map(x=>{const c=x.filter(v=>v!==undefined&&v!=="");return{n:String(c[c.length-2]||"").trim(),p:Number(c[c.length-1])}}).filter(a=>a.n&&!isNaN(a.p));if(!list.length)return alert("Tidak ada data. Pakai kolom: Nama Pelanggaran, Poin.");await setDoc(doc(db,"pengaturan","poin"),{list});alert(list.length+" pelanggaran tersimpan.");go("Pelanggaran")}catch(e){alert("Gagal unggah: "+e.message)}};
+
+A.SetKalender=async()=>{await muat();await kalLoad();setTimeout(kalStart);return `<div class="card"><b>Agenda kalender nasional</b><p class="text-xs text-slate-500">Yang dicentang tampil di kalender.</p>${[2026,2027,2028].map(y=>`<details ${y===new Date().getFullYear()?"open":""}><summary class="font-bold cursor-pointer mt-2">${y}${y===2028?" (tanggal keagamaan masih perkiraan)":""}</summary>${NAS.filter(e=>e.tgl.startsWith(y)).sort((a,b)=>a.tgl>b.tgl?1:-1).map(e=>`<label class="flex gap-2 text-sm py-1"><input type="checkbox" ${KN.off.includes(e.id)?"":"checked"} onchange="kalCek('${e.id}',this.checked)"><span>${kalRange(e)}: ${esc(e.judul)}</span></label>`).join("")}</details>`).join("")}</div>`+kalWrap()};
+window.kalCek=async(id,on)=>{KN.off=KN.off.filter(x=>x!==id);if(!on)KN.off.push(id);kalDraw();try{await setDoc(doc(db,"pengaturan","kalnas"),KN)}catch(e){alert("Gagal menyimpan: "+e.message)}};
+
+const oS=window.sbBuild;
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const ring=(a,b,l,c)=>`<div class="card text-center p-3"><div style="width:86px;height:86px;border-radius:50%;margin:auto;background:conic-gradient(${c} ${pct(a,b)}%,#e2e8f0 0);display:grid;place-items:center"><div class="card" style="width:64px;height:64px;border-radius:50%;padding:0;display:grid;place-items:center;font-weight:800">${pct(a,b)}%</div></div><b class="text-sm">${l}</b><div class="text-xs text-slate-500">${a} dari ${b}</div></div>`;
+const STS={H:"Hadir",S:"Sakit",I:"Izin",A:"Alpha"};
+const absRange=async(a,b)=>(await getDocs(query(collection(db,"absensi"),where("tgl",">=",a),where("tgl","<=",b)))).docs.map(d=>d.data());
+const presRange=async(a,b)=>(await getDocs(query(collection(db,"presensiGuru"),where("tgl",">=",a),where("tgl","<=",b)))).docs.map(d=>d.data());
+const jurRange=async(a,b)=>(await getDocs(query(collection(db,"jurnal"),where("tgl",">=",a),where("tgl","<=",b)))).docs.map(d=>d.data());
+A.Monitoring=async()=>{const t=today(),[g,p,ab,j,jd]=await Promise.all([all("guru"),presRange(t,t),absRange(t,t),jurRange(t,t),getJD()]);
+ const G=g.map(x=>{const m=p.filter(v=>v.guruId===x.id),i=m.find(pgIsIn);return{n:x.nama,i,iz:m.find(pgIsIzin),l:i&&pgLate(i)}}),hd=G.filter(x=>x.i).length;
+ const hari=["MINGGU","SENIN","SELASA","RABU","KAMIS","JUMAT","SABTU"][new Date().getDay()],h=jd.hari.find(x=>x.nama.toUpperCase().replace(/'/g,"")===hari);
+ const jad=k=>h?h.slots.filter(s=>!s.ist&&s.c[k]).map(s=>{const c=s.c[k],ok=j.some(x=>(x.kelas===k||x.absenKelas===k)&&key(x.mapel)===key(c.m));return `<div class="flex justify-between gap-2 text-xs py-1 border-b"><span>${esc(s.jam)}<br><b>${esc(c.m)}</b> (${esc(c.k)})</span><span>${ok?"✅ Jurnal":"⏳ Belum"}</span></div>`}).join(""):"";
+ const sum=a=>Object.entries(STS).map(([k,l])=>`${l} ${a.filter(x=>x.status===k).length}`).join(" · ");
+ return `<h2 class="font-extrabold mb-2">📊 Monitoring harian, ${tglTxt(t)}</h2><div class="grid grid-cols-2 gap-2 mb-3">${ring(hd,G.length,"Guru hadir","#16a34a")}${ring(ab.filter(x=>x.status==="H").length,siswa.length,"Siswa hadir","#2563eb")}${ring(G.filter(x=>x.l).length,hd,"Guru terlambat","#e11d48")}${ring(hd-G.filter(x=>x.l).length,hd,"Tepat waktu","#0d9488")}</div>
+ <div class="card mb-3"><b>Kehadiran guru</b>${G.map(x=>`<div class="flex justify-between text-sm border-b py-1"><span>${esc(x.n)}</span><span style="color:${x.l?"#e11d48":""}">${x.i?(x.l?"Terlambat ":"Hadir ")+esc(x.i.jam):x.iz?"Izin":"Belum absen"}</span></div>`).join("")}</div>
+ <div class="grid md:grid-cols-2 gap-2 mb-3">${jd.kelas.map(k=>{const s=siswa.filter(x=>kelasNorm(x.kelas)===k.id),n=new Set(s.map(x=>String(x.nisn))),a=ab.filter(x=>n.has(String(x.nisn))),hd=a.filter(x=>x.status==="H").length;return `<div class="card" style="border-top:4px solid #2563eb"><b>${esc(k.label)}</b><div class="text-xs">${pct(hd,s.length)}% hadir · ${sum(a)} · ${s.length} siswa</div><div style="height:8px;background:#e2e8f0;border-radius:9px" class="my-1"><div style="height:8px;border-radius:9px;background:#16a34a;width:${pct(hd,s.length)}%"></div></div>${jad(k.id)||empty("Tidak ada jadwal hari ini.")}</div>`}).join("")}</div>`};
+const oM=A.Menu;A.Menu=async()=>{await muat();return isGuruRole()?oM():(await A.Monitoring())+await oM()};
+
+A.Evaluasi=async(b)=>{b=b||today().slice(0,7);const [g,p,j,jd]=await Promise.all([all("guru"),presRange(b+"-01",b+"-31"),jurRange(b+"-01",b+"-31"),getJD()]);const n=new Date();
+ const R=hitungLaporan({bulan:b,gurus:g,pres:p,jur:j,jd,td:today(),nowMin:n.getHours()*60+n.getMinutes()}).map(r=>({n:r.g.nama,h:r.hadir.length,t:r.telat.length,m:r.menit,i:r.izin.length,s:r.sesi.length,x:r.belum.length})).sort((a,c)=>pct(c.h-c.t,c.h)-pct(a.h-a.t,a.h)||c.h-a.h);
+ const S_=k=>R.reduce((a,r)=>a+r[k],0),top=(f,l)=>`<div class="card text-sm"><b>${l}</b>${R.filter(r=>r.h).sort(f).slice(0,3).map(r=>`<div>${esc(r.n)} (${r.h} hadir, ${r.t} telat)</div>`).join("")||"<div>Belum ada data</div>"}</div>`;
+ return `<h2 class="font-extrabold">📈 Evaluasi guru</h2><div class="flex gap-2 my-2"><input type="month" class="inp" value="${b}" onchange="evBulan(this.value)"><button class="btn" onclick="print()">Cetak rapat</button></div><div class="grid grid-cols-2 gap-2 mb-2">${ring(S_("s")-S_("x"),S_("s"),"Jurnal terisi","#16a34a")}${ring(S_("h")-S_("t"),S_("h"),"Tepat waktu","#2563eb")}${top((a,c)=>pct(a.t,a.h)-pct(c.t,c.h)||c.h-a.h,"🏅 Paling rajin")}${top((a,c)=>c.t-a.t,"⏰ Sering telat")}</div><div class="card overflow-x-auto"><table class="w-full text-sm"><tr><th>Guru</th><th>Hadir</th><th>Telat</th><th>Menit</th><th>Izin</th><th>Tepat</th><th>Jurnal</th></tr>${R.map(r=>`<tr class="border-t"><td>${esc(r.n)}</td><td>${r.h}</td><td>${r.t}</td><td>${r.m}</td><td>${r.i}</td><td>${r.h?pct(r.h-r.t,r.h)+"%":"-"}</td><td>${r.s?pct(r.s-r.x,r.s)+"%":"-"}</td></tr>`).join("")}</table></div>`};
+window.evBulan=async v=>{$("main").innerHTML=await A.Evaluasi(v)};
+
+A.RekapSiswa=async()=>{setTimeout(()=>rsCepat(1));return `<div class="card space-y-2"><b>📋 Rekap kehadiran siswa</b><select class="inp" onchange="rsCepat(+this.value)">${[1,2,3,6,12].map(n=>`<option value="${n}">${n===12?"1 tahun":n+" bulan"} terakhir</option>`).join("")}</select><div class="grid grid-cols-2 gap-2"><input id="ra" type="date" class="inp"><input id="rb" type="date" class="inp"></div><select id="rk" class="inp"><option value="">Semua kelas</option>${kelasList().map(k=>`<option>${esc(k)}</option>`).join("")}</select><button class="btn" onclick="rsLoad()">Tampilkan</button> <button class="btn2" onclick="rsXls()">Unduh Excel</button></div><div id="ro"></div>`};
+window.rsCepat=n=>{const d=new Date();d.setMonth(d.getMonth()-n);d.setDate(d.getDate()+1);$("ra").value=d.toLocaleDateString("sv");$("rb").value=today();rsLoad()};
+window.rsLoad=async()=>{$("ro").textContent="Memuat…";const ab=await absRange($("ra").value,$("rb").value),m={};ab.forEach(x=>{const o=m[x.nisn]||(m[x.nisn]={});o[x.status]=(o[x.status]||0)+1});
+ RS=siswa.filter(s=>!$("rk").value||s.kelas===$("rk").value).sort((a,b)=>String(a.kelas+a.nama).localeCompare(b.kelas+b.nama)).map(s=>{const o=m[s.nisn]||{};return{Nama:s.nama,Kelas:s.kelas,Hadir:o.H||0,Izin:o.I||0,Sakit:o.S||0,Alpha:o.A||0}});
+ $("ro").innerHTML=`<div class="card mt-2 overflow-x-auto"><div class="text-sm mb-1">${["Hadir","Izin","Sakit","Alpha"].map(k=>k+": <b>"+RS.reduce((a,r)=>a+r[k],0)+"</b>").join(" · ")}</div><table class="w-full text-sm"><tr><th>Nama</th><th>Kelas</th><th>H</th><th>I</th><th>S</th><th>A</th></tr>${RS.map(r=>`<tr class="border-t">${Object.values(r).map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table></div>`};
+window.rsXls=()=>{const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(RS),"Rekap");XLSX.writeFile(w,"rekap-siswa.xlsx")};
+
+MENU.unshift(["Monitoring & Laporan",[["Monitoring","📊","Laporan harian","#dbeafe"],["Evaluasi","📈","Evaluasi guru","#dcfce7"],["RekapSiswa","📋","Rekap kehadiran","#fef3c7","Rekap Siswa"],["SetKalender","🗓️","Atur kalender","#e0f2fe","Setting Kalender"]]]);
+window.sbBuild=()=>{oS();document.querySelectorAll("#sb .sbh").forEach(h=>{const it=[];for(let e=h.nextElementSibling;e&&e.classList.contains("sbi");e=e.nextElementSibling)it.push(e);let o=h.textContent.startsWith("Monitoring");const set=()=>{it.forEach(e=>e.style.display=o?"":"none");h.dataset.a=o?"▾":"▸";h.lastChild.textContent=" "+h.dataset.a};h.append(document.createElement("span"));h.style.cursor="pointer";h.onclick=()=>{o=!o;set()};set()})};
+
+window.masukSiswa=id=>window.open(location.pathname+"?sebagai="+encodeURIComponent(id),"_blank");
+const SBG=new URLSearchParams(location.search).get("sebagai");
+if(SBG&&saved){(async()=>{try{const c=JSON.parse(saved),ad=ADMINS.find(x=>x.u===c.u.toLowerCase()&&x.p===c.p),g=ad?null:(await getDoc(doc(db,"guru",key(c.u)))).data();
+ if(!DEV_IDS.includes(key(c.u))||!(ad||(g&&String(g.sandi).trim()===c.p)))return alert("Hanya developer.");
+ const d=await getDoc(doc(db,"siswa",SBG));if(!d.exists())return alert("Siswa tidak ditemukan.");me=d.data();isAdmin=false;window.logout=()=>window.close();start()}catch(e){alert("Gagal masuk: "+e.message)}})()}
+else if(saved&&!CEK){try{const s=JSON.parse(saved);$("u").value=s.u;$("p").value=s.p;AUTO_LOGIN=true;doLogin()}catch(e){try{localStorage.removeItem(LS_ME);sessionStorage.removeItem("me")}catch(e2){}}}
 </script>
 <script src="https://pusat-bantuan.reokurniawan343.workers.dev/widget.js" defer></script>
 </body>
