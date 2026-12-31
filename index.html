@@ -4108,7 +4108,7 @@ if(CEK){(async()=>{
 
 // Login otomatis dari sesi tersimpan: HARUS paling akhir agar semua fungsi/const sudah siap
 
-// ===== TAMBAHAN: poin, kalender nasional, akun siswa, monitoring, evaluasi, rekap =====
+// ===== TAMBAHAN: poin, kalender nasional, akun siswa, monitoring, rekap =====
 let PN={list:[]},KN={off:[]},KW=false,RS=[];
 const nas=(y,s)=>s.split(";").map(v=>{const [d,j,a]=v.split("|");return{id:"n"+y+d+j.slice(0,8),tgl:y+"-"+d,tglAkhir:a?y+"-"+a:"",judul:j,jenis:"Libur",ket:"",nas:1}});
 const TETAP=";05-02|Hari Pendidikan Nasional;05-20|Hari Kebangkitan Nasional;10-22|Hari Santri Nasional;10-28|Hari Sumpah Pemuda;11-10|Hari Pahlawan;11-25|Hari Guru Nasional";
@@ -4154,12 +4154,6 @@ const oM=A.Menu;A.Menu=async()=>{await muat();KW=false;if(isGuruRole())return oM
  const i=h.lastIndexOf('<div id="kalBox">'),d=`<details class="card mt-4"><summary class="font-extrabold cursor-pointer">📊 Monitoring harian</summary><div class="mt-3">${m}</div></details>`;
  return i<0?h+d:h.slice(0,i)+d+h.slice(i)};
 
-A.Evaluasi=async(b)=>{b=b||today().slice(0,7);const [g,p,j,jd]=await Promise.all([all("guru"),presRange(b+"-01",b+"-31"),jurRange(b+"-01",b+"-31"),getJD()]);const n=new Date();
- const R=hitungLaporan({bulan:b,gurus:g,pres:p,jur:j,jd,td:today(),nowMin:n.getHours()*60+n.getMinutes()}).map(r=>({n:r.g.nama,h:r.hadir.length,t:r.telat.length,m:r.menit,i:r.izin.length,s:r.sesi.length,x:r.belum.length})).sort((a,c)=>pct(c.h-c.t,c.h)-pct(a.h-a.t,a.h)||c.h-a.h);
- const S_=k=>R.reduce((a,r)=>a+r[k],0),top=(f,l)=>`<div class="card text-sm"><b>${l}</b>${R.filter(r=>r.h).sort(f).slice(0,3).map(r=>`<div>${esc(r.n)} (${r.h} hadir, ${r.t} telat)</div>`).join("")||"<div>Belum ada data</div>"}</div>`;
- return `<h2 class="font-extrabold">📈 Evaluasi guru</h2><div class="flex gap-2 my-2"><input type="month" class="inp" value="${b}" onchange="evBulan(this.value)"><button class="btn" onclick="print()">Cetak rapat</button></div><div class="grid grid-cols-2 gap-2 mb-2">${ring(S_("s")-S_("x"),S_("s"),"Jurnal terisi","#16a34a")}${ring(S_("h")-S_("t"),S_("h"),"Tepat waktu","#2563eb")}${top((a,c)=>pct(a.t,a.h)-pct(c.t,c.h)||c.h-a.h,"🏅 Paling rajin")}${top((a,c)=>c.t-a.t,"⏰ Sering telat")}</div><div class="card overflow-x-auto"><table class="w-full text-sm"><tr><th>Guru</th><th>Hadir</th><th>Telat</th><th>Menit</th><th>Izin</th><th>Tepat</th><th>Jurnal</th></tr>${R.map(r=>`<tr class="border-t"><td>${esc(r.n)}</td><td>${r.h}</td><td>${r.t}</td><td>${r.m}</td><td>${r.i}</td><td>${r.h?pct(r.h-r.t,r.h)+"%":"-"}</td><td>${r.s?pct(r.s-r.x,r.s)+"%":"-"}</td></tr>`).join("")}</table></div>`};
-window.evBulan=async v=>{$("main").innerHTML=await A.Evaluasi(v)};
-
 A.RekapSiswa=async()=>{setTimeout(()=>rsCepat(1));return `<div class="card space-y-2"><b>📋 Rekap kehadiran siswa</b><select class="inp" onchange="rsCepat(+this.value)">${[1,2,3,6,12].map(n=>`<option value="${n}">${n===12?"1 tahun":n+" bulan"} terakhir</option>`).join("")}</select><div class="grid grid-cols-2 gap-2"><input id="ra" type="date" class="inp"><input id="rb" type="date" class="inp"></div><select id="rk" class="inp"><option value="">Semua kelas</option>${kelasList().map(k=>`<option>${esc(k)}</option>`).join("")}</select><button class="btn" onclick="rsLoad()">Tampilkan</button> <button class="btn2" onclick="rsXls()">Unduh Excel</button></div><div id="ro"></div>`};
 window.rsCepat=n=>{const d=new Date();d.setMonth(d.getMonth()-n);d.setDate(d.getDate()+1);$("ra").value=d.toLocaleDateString("sv");$("rb").value=today();rsLoad()};
 window.rsLoad=async()=>{$("ro").textContent="Memuat…";const ab=await absRange($("ra").value,$("rb").value),m={};ab.forEach(x=>{const o=m[x.nisn]||(m[x.nisn]={});o[x.status]=(o[x.status]||0)+1});
@@ -4167,7 +4161,7 @@ window.rsLoad=async()=>{$("ro").textContent="Memuat…";const ab=await absRange(
  $("ro").innerHTML=`<div class="card mt-2 overflow-x-auto"><div class="text-sm mb-1">${["Hadir","Izin","Sakit","Alpha"].map(k=>k+": <b>"+RS.reduce((a,r)=>a+r[k],0)+"</b>").join(" · ")}</div><table class="w-full text-sm"><tr><th>Nama</th><th>Kelas</th><th>H</th><th>I</th><th>S</th><th>A</th></tr>${RS.map(r=>`<tr class="border-t">${Object.values(r).map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table></div>`};
 window.rsXls=()=>{const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(RS),"Rekap");XLSX.writeFile(w,"rekap-siswa.xlsx")};
 
-MENU.unshift(["Monitoring & Laporan",[["Monitoring","📊","Laporan harian","#dbeafe"],["Evaluasi","📈","Evaluasi guru","#dcfce7"],["RekapSiswa","📋","Rekap kehadiran","#fef3c7","Rekap Siswa"],["SetKalender","🗓️","Atur kalender","#e0f2fe","Setting Kalender"]]]);
+MENU.unshift(["Monitoring & Laporan",[["Monitoring","📊","Laporan harian","#dbeafe"],["RekapSiswa","📋","Rekap kehadiran","#fef3c7","Rekap Siswa"],["SetKalender","🗓️","Atur kalender","#e0f2fe","Setting Kalender"]]]);
 window.sbBuild=()=>{oS();document.querySelectorAll("#sb .sbh").forEach(h=>{const it=[];for(let e=h.nextElementSibling;e&&e.classList.contains("sbi");e=e.nextElementSibling)it.push(e);let o=h.textContent.startsWith("Monitoring");const set=()=>{it.forEach(e=>e.style.display=o?"":"none");h.dataset.a=o?"▾":"▸";h.lastChild.textContent=" "+h.dataset.a};h.append(document.createElement("span"));h.style.cursor="pointer";h.onclick=()=>{o=!o;set()};set()})};
 
 window.masukSiswa=id=>window.open(location.pathname+"?sebagai="+encodeURIComponent(id),"_blank");
