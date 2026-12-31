@@ -1,3 +1,4 @@
+importScripts('push-sw.js');
 // Service worker MyIgi — network-first agar data & update selalu terbaru
 const CACHE = 'myigi-v2';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
