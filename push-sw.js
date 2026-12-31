@@ -1,3 +1,4 @@
+importScripts('push-sw.js');
 self.addEventListener('push',e=>{
   const p=e.data?e.data.json():{};
   e.waitUntil(self.registration.showNotification(p.judul||'Informasi',{body:p.teks||'',data:p.url||'./',vibrate:[200,100,200]}));
