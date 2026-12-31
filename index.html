@@ -776,7 +776,7 @@ window.doLogin=async()=>{
   try{localStorage.setItem(LS_ME,JSON.stringify({u,p}));sessionStorage.removeItem("me")}catch(e){}
   start();
 };
-window.logout=()=>{try{localStorage.removeItem(LS_ME)}catch(e){}sessionStorage.clear();location.reload()};
+window.logout=async()=>{try{await Promise.race([pushLepas(),new Promise(r=>setTimeout(r,3000))])}catch(e){}try{localStorage.removeItem(LS_ME)}catch(e){}sessionStorage.clear();location.reload()};
 
 const svg=p=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const IC={user:svg('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),
@@ -1816,7 +1816,7 @@ const MENU=[
  ["Layanan",[["Pengumuman","📢","Kirim info ke semua siswa","#ffedd5"],["Pembayaran","💳","Catat, edit & upload pembayaran siswa","#d1fae5"],["BayarMasuk","📥","Bukti bayar dari siswa, QRIS & ubah status","#dcfce7","Pembayaran Masuk"],["LayananMandiri","🙋","Aduan guru, konseling & bullying","#fde68a","Layanan Mandiri"],["Bantuan","🎧","Balas pesan dari siswa","#cffafe"],["Chat","💬","Grup chat guru & siswa","#dbeafe","Grup Chat"]]],
  ["Kegiatan Madrasah",[["Kegiatan","🎯","Buat kegiatan & scan QR siswa untuk absen","#fae8ff","Absen Kegiatan"],["RekapKegiatan","📊","Rekap absen kegiatan & ekspor Excel","#e0f2fe","Rekap Kegiatan"]]]
 ];
-const MENU_DEV=["Developer",[["LaporanBug","🐞","Laporan bug dari semua pengguna","#fee2e2","Laporan BUG"],["Informasi","📣","Pop up informasi untuk guru & siswa","#e0e7ff"],["Server","🛑","Shutdown / hidupkan kembali web","#fee2e2","Kontrol Server"],["Tema","🎨","Ganti tampilan web untuk semua pengguna","#ede9fe","Tema Web"],["Firebase","🔥","Atur database Firebase (untuk dijual / ganti klien)","#ffedd5","Database Firebase"],["Nama","🏷️","Ubah nama web & nama lembaga","#dcfce7","Nama Web"]]];
+const MENU_DEV=["Developer",[["LaporanBug","🐞","Laporan bug dari semua pengguna","#fee2e2","Laporan BUG"],["Informasi","📣","Kirim informasi & notifikasi HP","#e0e7ff"],["Server","🛑","Shutdown / hidupkan kembali web","#fee2e2","Kontrol Server"],["Tema","🎨","Ganti tampilan web untuk semua pengguna","#ede9fe","Tema Web"],["Firebase","🔥","Atur database Firebase (untuk dijual / ganti klien)","#ffedd5","Database Firebase"],["Nama","🏷️","Ubah nama web & nama lembaga","#dcfce7","Nama Web"]]];
 // ============ EDIT DATA GURU (khusus DEVELOPER) ============
 const edBoleh=()=>!!me&&isAdmin&&!!me.dev; // khusus DEVELOPER
 const ED_T={
@@ -2045,13 +2045,53 @@ A.LaporanBug=async()=>{
    ${x.sumber?`<div class="mt-2"><span class="pill bg-amber-100 text-amber-700">${esc(x.sumber)}</span></div>`:""}${x.wa?`<a class="btn2 inline-block mt-2" target="_blank" rel="noopener" href="https://wa.me/${esc(String(x.wa).replace(/\D/g,"").replace(/^0/,"62"))}">Balas via WhatsApp (${esc(x.wa)})</a>`:""}
    <div class="text-sm mt-2 whitespace-pre-line">${esc(x.isi)}</div>${x.foto?`<img src="${esc(x.foto)}" class="mt-2 rounded-xl border cursor-pointer" style="max-height:180px" onclick="lihatFoto('${x.id}')">`:""}</div>`})};
 
+// ---- NOTIFIKASI PUSH (muncul di HP walau aplikasi ditutup) ----
+const VAPID_PUB="BKi3PeScemz2ki5xH61lk9vGpFWNSNTPHRZz-9HIP-KR8ZHU-q9r5sMZw9Yl772rs0v8iUSWy3tvHLVGxSlew7Y";
+const kena=(x,u)=>x.target==="Semua"||(x.target==="Guru"&&u.staf)||(x.target==="Siswa"&&!u.staf)
+  ||(x.target==="Kelas"&&!u.staf&&(x.ke||[]).includes(u.kelas))||(x.target==="Akun"&&(x.ke||[]).includes(u.uid));
+const akunKu=()=>{let id="";try{id=JSON.parse(localStorage.getItem(LS_ME)).u}catch(e){}
+  return isAdmin?{staf:true,uid:key(id),kelas:""}:{staf:false,uid:key(me.nisn),kelas:kelasNorm(me.kelas)}};
+const idSub=async e=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(e)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const pushAda=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+async function pushSimpan(){
+  const reg=await navigator.serviceWorker.ready;
+  const k=Uint8Array.from(atob(VAPID_PUB.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+  const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
+  await setDoc(doc(db,"push",await idSub(sub.endpoint)),{...akunKu(),sub:sub.toJSON(),waktu:new Date().toISOString()})}
+async function pushInit(){
+  if(!pushAda()||new URLSearchParams(location.search).get("sebagai")||Notification.permission==="denied")return;
+  if(Notification.permission==="granted")return pushSimpan().catch(e=>console.warn("push",e));
+  if($("pushBtn"))return;
+  const b=document.createElement("button");b.id="pushBtn";b.textContent="🔔 Aktifkan notifikasi";
+  b.style.cssText="position:fixed;left:16px;bottom:16px;z-index:90;background:#c8962e;color:#1c2b24;border-radius:999px;padding:.7rem 1.2rem;font-weight:800;font-size:.85rem;box-shadow:0 8px 22px rgba(0,0,0,.25)";
+  b.onclick=async()=>{if(await Notification.requestPermission()!=="granted")return b.remove();
+    try{await pushSimpan();b.remove();alert("Notifikasi aktif di perangkat ini.")}catch(e){alert("Gagal mengaktifkan notifikasi ("+(e.code||e.message)+")")}};
+  document.body.appendChild(b)}
+async function pushLepas(){
+  if(!pushAda())return;const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();
+  if(sub){await deleteDoc(doc(db,"push",await idSub(sub.endpoint)));await sub.unsubscribe()}}
+async function pushKirim(info){
+  const url=localStorage.getItem("pushUrl"),kunci=localStorage.getItem("pushKunci");
+  if(!url||!kunci)return "Notifikasi HP belum dikirim: isi URL Worker dan kunci.";
+  const t=(await all("push")).filter(x=>kena(info,x));
+  if(!t.length)return "Belum ada perangkat tujuan yang mengaktifkan notifikasi.";
+  let ok=0;
+  for(let i=0;i<t.length;i+=40){const g=t.slice(i,i+40);
+    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+kunci},
+      body:JSON.stringify({subs:g.map(x=>x.sub),pesan:{judul:info.judul||"Informasi",teks:(info.teks||"Ada informasi baru, buka aplikasi.").slice(0,300),url:location.href.split("#")[0]}})});
+    if(!r.ok)throw new Error("Worker menolak ("+r.status+")");
+    const h=await r.json();ok+=h.ok;
+    for(const j of h.mati)await deleteDoc(doc(db,"push",g[j].id))}
+  return "Notifikasi terkirim ke "+ok+" dari "+t.length+" perangkat."}
+
 // ---- INFORMASI (pop up setelah login) ----
-const INFO_T={Semua:"bg-amber-100 text-amber-700",Guru:"bg-sky-100 text-sky-700",Siswa:"bg-emerald-100 text-emerald-700"};
+const INFO_T={Kelas:"bg-violet-100 text-violet-700",Akun:"bg-rose-100 text-rose-700",Semua:"bg-amber-100 text-amber-700",Guru:"bg-sky-100 text-sky-700",Siswa:"bg-emerald-100 text-emerald-700"};
 async function tampilInfo(){
+  pushInit();
   const k="infoSeen";try{if(sessionStorage.getItem(k)===me.nama+"|"+bugId())return;sessionStorage.setItem(k,me.nama+"|"+bugId())}catch(e){}
   let r=[];try{r=await all("informasi")}catch(e){return}
-  const mine=isAdmin?["Guru","Semua"]:["Siswa","Semua"];
-  r=r.filter(x=>mine.includes(x.target)).sort((a,b)=>b.waktu>a.waktu?1:-1);
+  const aku=akunKu();
+  r=r.filter(x=>kena(x,aku)).sort((a,b)=>b.waktu>a.waktu?1:-1);
   if(!r.length)return;
   const o=document.createElement("div");o.id="infoPop";
   o.style.cssText="position:fixed;inset:0;background:rgba(10,35,24,.62);backdrop-filter:blur(4px);z-index:120;overflow:auto;padding:1rem;display:flex;flex-direction:column;align-items:center;gap:.75rem";
@@ -2064,12 +2104,18 @@ window.infoKirim=async()=>{
   if(!me.dev)return;
   const judul=$("ifJ").value.trim(),teks=$("ifT").value.trim(),f=$("ifG").files[0],target=$("ifS").value,B=$("ifB");
   if(!teks&&!f)return alert("Isi tulisan atau pilih gambar terlebih dahulu.");
-  B.disabled=true;B.textContent="Menyimpan…";
+  const isian=$("ifK").value.split(",").map(v=>v.trim()).filter(Boolean);
+  const ke=target==="Kelas"?isian.map(kelasNorm):target==="Akun"?isian.map(key):[];
+  if((target==="Kelas"||target==="Akun")&&!ke.length)return alert("Isi kelas atau NISN/ID tujuan.");
+  localStorage.setItem("pushUrl",$("ifU").value.trim());localStorage.setItem("pushKunci",$("ifP").value.trim());
+  B.disabled=true;B.textContent="Mengirim…";let info;
   try{
     const gambar=f?await imgData(f,1200,.8):"";
-    await addDoc(collection(db,"informasi"),{judul,teks,gambar,target,waktu:new Date().toISOString(),oleh:me.nama});
+    info={judul,teks,gambar,target,ke,waktu:new Date().toISOString(),oleh:me.nama};
+    await addDoc(collection(db,"informasi"),info);
   }catch(e){B.disabled=false;B.textContent="Publikasikan";return alert("Gagal menyimpan ("+(e.message||e.code)+")")}
-  alert("Informasi dipublikasikan.");go("Informasi")};
+  let hasil;try{hasil=await pushKirim(info)}catch(e){hasil="Notifikasi HP gagal: "+(e.message||e.code)}
+  alert("Informasi dipublikasikan. "+hasil);go("Informasi")};
 window.infoHapus=async id=>{
   if(!me.dev)return;
   if(!confirm("Hapus informasi ini? Tindakan ini tidak bisa dibatalkan."))return;
@@ -2077,12 +2123,16 @@ window.infoHapus=async id=>{
   go("Informasi")};
 A.Informasi=async()=>{
   if(!me.dev)return empty("Halaman ini hanya dapat diakses DEVELOPER.");
+  let gr=[];try{gr=await all("guru")}catch(e){}
+  const akun=[...gr.map(g=>[g.idGuru||g.id,g.nama]),...siswa.map(x=>[x.nisn,x.nama+" - "+x.kelas])];
   const r=(await all("informasi")).sort((a,b)=>b.waktu>a.waktu?1:-1);
   return `<div class="card space-y-2 mb-4"><h2 class="font-extrabold">📣 Buat Informasi</h2><p class="text-xs text-slate-500">Informasi tampil sebagai pop up setiap kali pengguna berhasil login. Bisa berupa tulisan, gambar, atau keduanya.</p>
    <input id="ifJ" class="inp" placeholder="Judul (opsional)">
    <textarea id="ifT" class="inp" rows="4" placeholder="Tulisan informasi"></textarea>
    <div><label class="text-xs text-slate-500">Gambar (opsional)</label><input id="ifG" type="file" accept="image/*" class="inp"></div>
-   <div><label class="text-xs text-slate-500">Tujuan</label><select id="ifS" class="inp"><option value="Semua">SEMUA</option><option value="Guru">GURU</option><option value="Siswa">SISWA</option></select></div>
+   <div><label class="text-xs text-slate-500">Tujuan</label><select id="ifS" class="inp"><option value="Semua">SEMUA</option><option value="Guru">GURU</option><option value="Siswa">SISWA</option><option value="Kelas">KELAS TERTENTU</option><option value="Akun">AKUN TERTENTU</option></select></div>
+   <input id="ifK" class="inp" list="ifL" placeholder="Jika kelas/akun: tulis kelas (10-A) atau NISN/ID, pisahkan koma"><datalist id="ifL">${akun.map(a=>`<option value="${esc(a[0])}">${esc(a[1])}</option>`).join("")}</datalist>
+   <details class="text-xs" ${localStorage.getItem("pushUrl")?"":"open"}><summary>Pengaturan notifikasi HP</summary><input id="ifU" class="inp mt-2" placeholder="URL Cloudflare Worker" value="${esc(localStorage.getItem("pushUrl")||"")}"><input id="ifP" type="password" class="inp mt-2" placeholder="Kunci kirim" value="${esc(localStorage.getItem("pushKunci")||"")}"></details>
    <button id="ifB" class="btn w-full" onclick="infoKirim()">Publikasikan</button></div>
    <h3 class="font-extrabold text-sm mb-2">Informasi aktif (${r.length})</h3>`
    +list(r,x=>`<div class="card mb-2"><div class="flex justify-between gap-2"><div><span class="pill ${INFO_T[x.target]||"bg-slate-100 text-slate-600"}">${esc(String(x.target||"").toUpperCase())}</span><div class="text-xs text-slate-500 mt-0.5">${esc(new Date(x.waktu).toLocaleString("id-ID"))}</div></div><button class="btn2 h-fit" onclick="infoHapus('${x.id}')">Hapus</button></div>
