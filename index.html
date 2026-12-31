@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -793,7 +792,7 @@ function start(){
   $("menu").innerHTML=`<div class="px-3 py-2 border-b mb-1"><div class="font-bold text-sm">${esc(me.nama)}</div><div class="text-xs text-slate-500">${isAdmin?(esc(roleLbl(me.role))+(me.role!=="admin"&&me.sertifikasi?" · "+esc(me.sertifikasi):"")):esc(me.kelas)}</div></div>`
    +(isAdmin?"":`<button class="mi" onclick="go('Notifikasi')">${IC.bell}<span>Notifikasi</span><span id="bdg" class="ml-auto"></span></button><button class="mi" onclick="go('KartuID')"><span style="font-size:1.2rem">🪪</span><span>Kartu ID &amp; QR</span></button><button class="mi" onclick="go('LayananMandiri')"><span style="font-size:1.2rem">🙋</span><span>Layanan Mandiri</span></button><button class="mi" onclick="go('Bantuan')">${IC.help}<span>Bantuan (CS)</span></button><button class="mi" onclick="go('Chat')">${IC.chat}<span>Grup Chat</span></button>`)
    +`<button class="mi" onclick="laporBug()"><span style="font-size:1.2rem">🐞</span><span>Laporkan BUG</span></button>`
-   +`<button class="mi" style="color:#be123c" onclick="logout()">${IC.out}<span>Keluar</span></button><div class="text-xs text-slate-400 text-center py-1">Versi 31-12-A</div>`;
+   +`<button class="mi" style="color:#be123c" onclick="logout()">${IC.out}<span>Keluar</span></button><div class="text-xs text-slate-400 text-center py-1">Versi 31-12-B</div>`;
   $("acc").innerHTML=IC.user+'<span id="bdg2" class="bdg2" style="display:none"></span>';sbBuild();
   go(isAdmin?"Menu":"Beranda");
   if(!isAdmin){refreshBadge();fsGet(me.nisn).then(f=>{fsMe=f;fsSide()})}
@@ -817,7 +816,7 @@ window.go=async n=>{
     $("main").innerHTML=back+await (isAdmin?A:S)[n]();
   }catch(e){
     console.error("Gagal memuat halaman:",e);
-    $("main").innerHTML=back+`<div class="card text-center space-y-2"><p class="font-bold">Halaman gagal dimuat</p><p class="text-sm text-slate-500">Periksa koneksi internet Anda, lalu coba lagi.</p><button class="btn" onclick="go('${n}')">Coba lagi</button>${me&&me.dev?`<button class="btn2 ml-2" onclick="go('Firebase')">🔥 Atur Firebase</button>`:""}</div>`;
+    $("main").innerHTML=back+`<div class="card text-center space-y-2"><p class="font-bold">Halaman gagal dimuat</p><p class="text-sm text-slate-500">Periksa koneksi internet Anda, lalu coba lagi.</p><p class="text-xs text-slate-400">Detail: ${esc(e.code||e.message)}</p><button class="btn" onclick="go('${n}')">Coba lagi</button>${me&&me.dev?`<button class="btn2 ml-2" onclick="go('Firebase')">🔥 Atur Firebase</button>`:""}</div>`;
     return;
   }
   if(isAdmin&&n==="Rekap")loadRekap();
@@ -1633,9 +1632,9 @@ const kalHtml=()=>{
   for(let d=1;d<=jml;d++){const ds=ym+"-"+kPad(d),ev=kalAll().filter(e=>kalOn(e,ds)),minggu=new Date(y,m,d).getDay()===0;
     cells+=`<button class="kal-c${ds===t?" today":""}${ds===KAL.sel?" sel":""}" style="${minggu&&ds!==KAL.sel?"color:#e11d48":""}" onclick="kalPilih('${ds}')">${d}<span class="kal-dots">${ev.slice(0,3).map(e=>`<i style="background:${ds===KAL.sel?"#fff":(KAL_JENIS[e.jenis]||"#2563eb")}"></i>`).join("")}</span></button>`}
   const selEv=kalAll().filter(e=>kalOn(e,KAL.sel)),bln=kalAll().filter(e=>e.tgl<=ym+"-31"&&(e.tglAkhir||e.tgl)>=ym+"-01").sort((a,b)=>a.tgl>b.tgl?1:-1);
-  if(!isAdmin&&!KW){const n=new Date(),w=[...Array(7)].map((_,i)=>{const d=new Date(n);d.setDate(n.getDate()-(n.getDay()+6)%7+i);return d.toLocaleDateString("sv")});
+  if(!kalCanEdit()&&!KW){const n=new Date(),w=[...Array(7)].map((_,i)=>{const d=new Date(n);d.setDate(n.getDate()-(n.getDay()+6)%7+i);return d.toLocaleDateString("sv")});
     return `<section class="card mt-4"><h2 class="font-extrabold text-sm mb-2">📅 Kalender minggu ini</h2><div class="kal-grid">${w.map((d,i)=>`<div class="kal-h">${["Sen","Sel","Rab","Kam","Jum","Sab","Min"][i]}</div>`).join("")}${w.map(d=>`<div class="kal-c${d===t?" today":""}">${+d.slice(8)}<span class="kal-dots">${kalAll().some(e=>kalOn(e,d))?'<i style="background:#2563eb"></i>':""}</span></div>`).join("")}</div>${kalAll().filter(e=>w.some(d=>kalOn(e,d))).map(kalEv).join("")}<button class="btn2 w-full mt-2" onclick="kalLebar()" aria-label="Buka kalender penuh">▼</button></section>`}
-  return `<section class="card mt-4">${isAdmin?"":`<button class="btn2 w-full mb-2" onclick="kalLebar()">▲ Tutup kalender</button>`}<div class="flex items-center justify-between gap-2 mb-3"><h2 class="font-extrabold text-sm">📅 Kalender Kegiatan</h2>${kalCanEdit()?`<button class="btn" onclick="kalForm()">＋ Tambah kegiatan</button>`:""}</div>
+  return `<section class="card mt-4">${kalCanEdit()?"":`<button class="btn2 w-full mb-2" onclick="kalLebar()">▲ Tutup kalender</button>`}<div class="flex items-center justify-between gap-2 mb-3"><h2 class="font-extrabold text-sm">📅 Kalender Kegiatan</h2>${kalCanEdit()?`<button class="btn" onclick="kalForm()">＋ Tambah kegiatan</button>`:""}</div>
   <div class="flex items-center justify-between mb-2"><button class="btn2" onclick="kalNav(-1)" aria-label="Bulan sebelumnya">‹</button><button class="font-extrabold" onclick="kalToday()" title="Ke hari ini">${BULAN_ID[m]} ${y}</button><button class="btn2" onclick="kalNav(1)" aria-label="Bulan berikutnya">›</button></div>
   <div class="kal-grid">${["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map((h,i)=>`<div class="kal-h" style="${i===6?"color:#e11d48":""}">${h}</div>`).join("")}${cells}</div>
   <div class="flex flex-wrap gap-x-3 gap-y-1 mt-3">${Object.entries(KAL_JENIS).map(([k,c])=>`<span class="text-[11px] text-slate-500"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c}"></span> ${k}</span>`).join("")}</div>
@@ -4144,12 +4143,16 @@ const jurRange=async(a,b)=>(await getDocs(query(collection(db,"jurnal"),where("t
 A.Monitoring=async()=>{const t=today(),[g,p,ab,j,jd]=await Promise.all([all("guru"),presRange(t,t),absRange(t,t),jurRange(t,t),getJD()]);
  const G=g.map(x=>{const m=p.filter(v=>v.guruId===x.id),i=m.find(pgIsIn);return{n:x.nama,i,iz:m.find(pgIsIzin),l:i&&pgLate(i)}}),hd=G.filter(x=>x.i).length;
  const hari=["MINGGU","SENIN","SELASA","RABU","KAMIS","JUMAT","SABTU"][new Date().getDay()],h=jd.hari.find(x=>x.nama.toUpperCase().replace(/'/g,"")===hari);
- const jad=k=>h?h.slots.filter(s=>!s.ist&&s.c[k]).map(s=>{const c=s.c[k],ok=j.some(x=>(x.kelas===k||x.absenKelas===k)&&key(x.mapel)===key(c.m));return `<div class="flex justify-between gap-2 text-xs py-1 border-b"><span>${esc(s.jam)}<br><b>${esc(c.m)}</b> (${esc(c.k)})</span><span>${ok?"✅ Jurnal":"⏳ Belum"}</span></div>`}).join(""):"";
+ const jad=k=>h?h.slots.filter(s=>!s.ist&&s.c[k]).map(s=>{const c=s.c[k],ok=j.some(x=>(x.kelas===k||x.absenKelas===k)&&key(x.mapel)===key(c.m));return `<div class="flex justify-between gap-2 text-xs py-1 border-b"><span>${esc(s.jam)}<br><b>${esc(c.m)}</b> <br>👤 ${esc(gNama(c,jd)||c.k||"Guru belum diisi")}</span><span>${ok?"✅ Jurnal":"⏳ Belum"}</span></div>`}).join(""):"";
  const sum=a=>Object.entries(STS).map(([k,l])=>`${l} ${a.filter(x=>x.status===k).length}`).join(" · ");
  return `<h2 class="font-extrabold mb-2">📊 Monitoring harian, ${tglTxt(t)}</h2><div class="grid grid-cols-2 gap-2 mb-3">${ring(hd,G.length,"Guru hadir","#16a34a")}${ring(ab.filter(x=>x.status==="H").length,siswa.length,"Siswa hadir","#2563eb")}${ring(G.filter(x=>x.l).length,hd,"Guru terlambat","#e11d48")}${ring(hd-G.filter(x=>x.l).length,hd,"Tepat waktu","#0d9488")}</div>
- <div class="card mb-3"><b>Kehadiran guru</b>${G.map(x=>`<div class="flex justify-between text-sm border-b py-1"><span>${esc(x.n)}</span><span style="color:${x.l?"#e11d48":""}">${x.i?(x.l?"Terlambat ":"Hadir ")+esc(x.i.jam):x.iz?"Izin":"Belum absen"}</span></div>`).join("")}</div>
+ <div class="card mb-3"><b>Kehadiran guru</b>${[...G].sort((a,b)=>!!(b.i||b.iz)-!!(a.i||a.iz)).map((x,n)=>`<div class="flex justify-between text-sm border-b py-1${n>4?" mg-x":""}" ${n>4?'style="display:none"':""}><span>${esc(x.n)}</span><span style="color:${x.l?"#e11d48":""}">${x.i?(x.l?"Terlambat ":"Hadir ")+esc(x.i.jam):x.iz?"Izin":"Belum absen"}</span></div>`).join("")}${G.length>5?`<button class="btn2 w-full mt-2" onclick="mgSemua(this)">Tampilkan semua (${G.length})</button>`:""}</div>
  <div class="grid md:grid-cols-2 gap-2 mb-3">${jd.kelas.map(k=>{const s=siswa.filter(x=>kelasNorm(x.kelas)===k.id),n=new Set(s.map(x=>String(x.nisn))),a=ab.filter(x=>n.has(String(x.nisn))),hd=a.filter(x=>x.status==="H").length;return `<div class="card" style="border-top:4px solid #2563eb"><b>${esc(k.label)}</b><div class="text-xs">${pct(hd,s.length)}% hadir · ${sum(a)} · ${s.length} siswa</div><div style="height:8px;background:#e2e8f0;border-radius:9px" class="my-1"><div style="height:8px;border-radius:9px;background:#16a34a;width:${pct(hd,s.length)}%"></div></div>${jad(k.id)||empty("Tidak ada jadwal hari ini.")}</div>`}).join("")}</div>`};
-const oM=A.Menu;A.Menu=async()=>{await muat();return isGuruRole()?oM():(await A.Monitoring())+await oM()};
+window.mgSemua=b=>{const l=b.parentElement.querySelectorAll(".mg-x"),buka=l[0].style.display==="none";l.forEach(e=>e.style.display=buka?"":"none");b.textContent=buka?"Tampilkan sedikit":"Tampilkan semua ("+(l.length+5)+")"};
+const oM=A.Menu;A.Menu=async()=>{await muat();KW=false;if(isGuruRole())return oM();
+ const [h,m]=await Promise.all([oM(),A.Monitoring().catch(e=>{console.error("Monitoring:",e);return empty("Monitoring gagal dimuat: "+esc(e.code||e.message))})]);
+ const i=h.lastIndexOf('<div id="kalBox">'),d=`<details class="card mt-4"><summary class="font-extrabold cursor-pointer">📊 Monitoring harian</summary><div class="mt-3">${m}</div></details>`;
+ return i<0?h+d:h.slice(0,i)+d+h.slice(i)};
 
 A.Evaluasi=async(b)=>{b=b||today().slice(0,7);const [g,p,j,jd]=await Promise.all([all("guru"),presRange(b+"-01",b+"-31"),jurRange(b+"-01",b+"-31"),getJD()]);const n=new Date();
  const R=hitungLaporan({bulan:b,gurus:g,pres:p,jur:j,jd,td:today(),nowMin:n.getHours()*60+n.getMinutes()}).map(r=>({n:r.g.nama,h:r.hadir.length,t:r.telat.length,m:r.menit,i:r.izin.length,s:r.sesi.length,x:r.belum.length})).sort((a,c)=>pct(c.h-c.t,c.h)-pct(a.h-a.t,a.h)||c.h-a.h);
